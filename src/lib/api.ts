@@ -187,13 +187,22 @@ export const api = {
   adminSourcingRuns: () => apiFetch("/admin/sourcing/runs"),
   adminAddSupplier: (data: object) =>
     apiFetch("/admin/suppliers", { method: "POST", body: JSON.stringify(data) }),
-  createCheckout: async (plan: string) => {
-    if (!isCheckoutPlan(plan)) throw new ApiError("Unknown plan. Pick a plan on the pricing page.", { status: 0, kind: "other" });
+   createCheckout: async (plan: string) => {
+    if (!isCheckoutPlan(plan)) {
+      throw new ApiError("Unknown plan. Pick a plan on the pricing page.", { status: 0, kind: "other" });
+    }
     const { data: { session } } = await supabase.auth.getSession();
     const data = await apiFetch("/create-checkout", {
       method: "POST",
-      body: JSON.stringify({ email: session?.user?.email ?? '', plan }),
+      body: JSON.stringify({ email: session?.user?.email ?? "", plan }),
     });
+    if (!data?.url) {
+      throw new ApiError("Checkout link missing. Try again.", { status: 0, kind: "other" });
+    }
+    return data.url as string;
+  },
+  track: (data: object) =>
+    apiFetch("/track", { method: "POST", body: JSON.stringify(data) }),
     const checkoutUrl = safeUrl(data?.checkout_url ?? data?.url);
     if (!checkoutUrl || new URL(checkoutUrl).protocol !== "https:") {
       throw new ApiError(API_MESSAGES.server, { status: 0, kind: "server" });
