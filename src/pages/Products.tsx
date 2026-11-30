@@ -188,7 +188,7 @@ const UpgradeRow = ({ text }: { text: string }) => (
     <div className="flex items-center gap-2 text-[13px] text-foreground">
       <Lock className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} /> {text}
     </div>
-    <Link to="/pricing" className="app-btn">Upgrade to Pro · $39/mo</Link>
+    <Link to="/pricing" onClick={() => track("upgrade_click", { from: "products_row" })} className="app-btn">Upgrade to Pro · $39/mo</Link>
   </div>
 );
 
@@ -237,6 +237,11 @@ const Products = () => {
   const [shopSearch, setShopSearch] = useState("");
   const [creatorSearch, setCreatorSearch] = useState("");
   const [creatorType, setCreatorType] = useState("all");
+
+  // Journey tracking: one product_view per opened product, whichever row or button opened it.
+  useEffect(() => {
+    if (selectedProduct?.id) track("product_view", { id: selectedProduct.id });
+  }, [selectedProduct?.id]);
 
   const { user, loading: authLoading } = useAuth();
   const { plan, isFree, isLoading: planLoading } = usePlan();
@@ -327,6 +332,8 @@ const Products = () => {
 
   const searchPlatform = async (platform: string) => {
     if (!supplierProduct) return;
+    // Journey tracking: the real supplier search starts here, when a marketplace is chosen.
+    track("supplier_search", { id: supplierProduct.id, platform });
     const reqId = ++supplierReq.current;
     setSupplierPlatform(platform);
     setSupplierLoading(true);
@@ -364,7 +371,7 @@ const Products = () => {
     } catch (err: any) {
       if (reqId !== supplierReq.current) return;
       if (!isApiError(err)) setSupplierError("Supplier search failed. Your credit was not used.");
-      else if (err.code === "no_credits") setSupplierError("no_credits");
+      else if (err.code === "no_credits") { track("credits_exhausted"); setSupplierError("no_credits"); }
       else if (err.kind === "auth") setSupplierError("signin");
       else if (err.kind === "confirm_email") { setSupplierError("confirm_email"); setSupplierErrorText(err.message); }
       else if (err.kind === "upgrade") { setSupplierError("upgrade"); setSupplierErrorText(err.message === API_MESSAGES.upgrade ? null : err.message); }
@@ -429,7 +436,7 @@ const Products = () => {
             {planLoading ? (
               <div className="h-8 w-full lg:w-72 rounded-md bg-muted animate-pulse" aria-hidden />
             ) : isFree ? (
-              <Link to="/pricing" className="relative flex h-8 w-full lg:w-72 items-center rounded-md border border-dashed border-border bg-muted/40 pl-8 pr-3 text-[13px] text-muted-foreground hover:text-foreground"
+              <Link to="/pricing" onClick={() => track("upgrade_click", { from: "products_search" })} className="relative flex h-8 w-full lg:w-72 items-center rounded-md border border-dashed border-border bg-muted/40 pl-8 pr-3 text-[13px] text-muted-foreground hover:text-foreground"
                 title="Search is on Pro. The Free plan shows the top 10 products.">
                 <Lock className="absolute left-2.5 h-3.5 w-3.5" strokeWidth={1.75} /> Upgrade to search
               </Link>
@@ -532,9 +539,9 @@ const Products = () => {
               </div>
 
               {/* Mobile list */}
-             <div className="md:hidden divide-y divide-border">
+              <div className="md:hidden divide-y divide-border">
                 {pageRows.map((p, i) => (
-                  <button key={p.id ?? i} onClick={() => { track("product_view", { id: p.id }); setSelectedProduct(p); }} className="w-full text-left px-3 py-3 flex gap-3 active:bg-muted/40">
+                  <button key={p.id ?? i} onClick={() => setSelectedProduct(p)} className="w-full text-left px-3 py-3 flex gap-3 active:bg-muted/40">
                     <Thumb src={p.image_storage_url || p.thumbnail_url} alt={p.product_name} size={48} />
                     <div className="min-w-0 flex-1">
                       <div className="line-clamp-2 text-[13px] font-medium text-foreground">{p.product_name}</div>
@@ -677,7 +684,7 @@ const Products = () => {
                     <td className="app-td app-num hidden lg:table-cell">{Number(c.conversion_rate) ? `${c.conversion_rate}%` : "—"}</td>
                     <td className="app-td text-right whitespace-nowrap">
                       {isFree || c.contact_locked ? (
-                        <Link to="/pricing" className="inline-flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground"><Lock className="h-3 w-3" /> Pro</Link>
+                        <Link to="/pricing" onClick={() => track("upgrade_click", { from: "creator_contact" })} className="inline-flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground"><Lock className="h-3 w-3" /> Pro</Link>
                       ) : c.contact_email && c.contact_email !== "null" ? (
                         <a href={`mailto:${c.contact_email}`} className="text-[12px] font-medium text-foreground underline underline-offset-2">Email</a>
                       ) : <span className="text-[12px] text-muted-foreground">—</span>}
@@ -789,7 +796,7 @@ const Products = () => {
             {supplierError === "upgrade" && (
               <div className="rounded-lg border border-border p-4 flex items-center justify-between gap-3">
                 <span className="text-[13px]">{supplierErrorText || "Supplier lookups for this product are on paid plans."}</span>
-                <Link to="/pricing" className="app-btn">See plans</Link>
+                <Link to="/pricing" onClick={() => track("upgrade_click", { from: "supplier_upgrade" })} className="app-btn">See plans</Link>
               </div>
             )}
             {supplierError === "signin" && (
@@ -809,7 +816,7 @@ const Products = () => {
                 <span className="text-[13px]">
                   You've used all {creditInfo?.credits_total ?? ""} credits{creditInfo?.period_end ? `. They reset ${new Date(creditInfo.period_end).toLocaleDateString()}` : ""}.
                 </span>
-                <Link to="/pricing" className="app-btn">Upgrade</Link>
+                <Link to="/pricing" onClick={() => track("upgrade_click", { from: "supplier_no_credits" })} className="app-btn">Upgrade</Link>
               </div>
             )}
             {supplierError && !["upgrade", "no_credits", "signin", "confirm_email"].includes(supplierError) && (
