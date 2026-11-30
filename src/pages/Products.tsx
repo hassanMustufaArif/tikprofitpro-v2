@@ -6,6 +6,7 @@ import {
   ArrowDown, ArrowUp, Package, ShoppingBag, Factory, ExternalLink,
 } from "lucide-react";
 import ListProductModal from "@/components/ListProductModal";
+import { track } from "@/lib/track";
 import { Link } from "react-router-dom";
 import { api, isApiError, API_MESSAGES } from "@/lib/api";
 import { usePlan } from "@/hooks/usePlan";
@@ -531,9 +532,9 @@ const Products = () => {
               </div>
 
               {/* Mobile list */}
-              <div className="md:hidden divide-y divide-border">
+             <div className="md:hidden divide-y divide-border">
                 {pageRows.map((p, i) => (
-                  <button key={p.id ?? i} onClick={() => setSelectedProduct(p)} className="w-full text-left px-3 py-3 flex gap-3 active:bg-muted/40">
+                  <button key={p.id ?? i} onClick={() => { track("product_view", { id: p.id }); setSelectedProduct(p); }} className="w-full text-left px-3 py-3 flex gap-3 active:bg-muted/40">
                     <Thumb src={p.image_storage_url || p.thumbnail_url} alt={p.product_name} size={48} />
                     <div className="min-w-0 flex-1">
                       <div className="line-clamp-2 text-[13px] font-medium text-foreground">{p.product_name}</div>
