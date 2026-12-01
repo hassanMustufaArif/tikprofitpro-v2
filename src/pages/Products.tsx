@@ -6,7 +6,7 @@ import {
   ArrowDown, ArrowUp, Package, ShoppingBag, Factory, ExternalLink,
 } from "lucide-react";
 import ListProductModal from "@/components/ListProductModal";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api, isApiError, API_MESSAGES } from "@/lib/api";
 import { usePlan } from "@/hooks/usePlan";
 import { calcProfit, DEFAULT_CREATOR_PCT, DEFAULT_REFERRAL_PCT } from "@/lib/fees";
@@ -17,6 +17,8 @@ import {
 } from "@/lib/productFormat";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchAllProducts, shopFootprint } from "@/lib/productPaging";
+import { CREATORS_V2, FREE_BLUR } from "@/lib/flags";
+import { BlurredValue, CreatorsSection, SuppliersTeaser } from "@/components/ProductUnlock";
 
 /* ─────────────────────────── formatting ─────────────────────────── */
 
@@ -182,14 +184,18 @@ const Empty = ({ children }: { children: React.ReactNode }) => (
   <div className="py-14 text-center text-[13px] text-muted-foreground">{children}</div>
 );
 
-const UpgradeRow = ({ text }: { text: string }) => (
+const UpgradeRow = ({ text, cta }: { text: string; cta?: string }) => (
   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-t border-border bg-muted/40 px-4 py-3">
     <div className="flex items-center gap-2 text-[13px] text-foreground">
       <Lock className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} /> {text}
     </div>
-    <Link to="/pricing" className="app-btn">Upgrade to Pro · $39/mo</Link>
+    <Link to="/pricing" className="app-btn">{cta ?? "Upgrade to Pro · $39/mo"}</Link>
   </div>
 );
+
+// Free blur: the API sent no revenue for this row (gmv_locked); show a fake blurred value instead.
+const gmvLocked = (p: any) => FREE_BLUR && p?.gmv_locked === true;
+const fakeUnits = (seed: any) => ["1.4K", "820", "3.1K", "560", "2.2K"][String(seed ?? "").length % 5];
 
 /* ─────────────────────────── config ─────────────────────────── */
 
@@ -266,6 +272,42 @@ const Products = () => {
     },
   });
   const isLoading = authLoading || planLoading || productsLoading;
+  // "10 of 200": the size of the full list behind the Free cap (public /stats).
+  const { data: statsData } = useQuery({ queryKey: ["stats"], queryFn: () => api.getStats(), enabled: FREE_BLUR && isFree, staleTime: 5 * 60_000, retry: false });
+  const catalogueTotal: number | null = Number(statsData?.stats?.total_products) || null;
+
+  // Back from the unlock checkout (/products?unlock=success&product=<id>): re-read until the webhook landed.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [unlockWatch, setUnlockWatch] = useState<string | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    if (q.get("unlock") !== "success") return;
+    setUnlockWatch(q.get("product") || "");
+    navigate(location.pathname, { replace: true });
+  }, [location.search, location.pathname, navigate]);
+  useEffect(() => {
+    if (unlockWatch === null) return;
+    let stop = false;
+    const refresh = () => {
+      queryClient.invalidateQueries({ queryKey: ["products-list"] });
+      if (unlockWatch) {
+        queryClient.invalidateQueries({ queryKey: ["product-creators", unlockWatch] });
+        queryClient.invalidateQueries({ queryKey: ["suppliers-teaser", unlockWatch] });
+      }
+    };
+    (async () => {
+      for (let i = 0; i < 40 && !stop; i++) {
+        try {
+          const a = unlockWatch ? await api.getProductAccess(unlockWatch) : null;
+          if (!unlockWatch || a?.creators || a?.suppliers || (a?.spare_unlocks ?? 0) > 0) { refresh(); break; }
+        } catch { /* keep trying */ }
+        await new Promise(r => setTimeout(r, 3000));
+      }
+      if (!stop) setUnlockWatch(null);
+    })();
+    return () => { stop = true; };
+  }, [unlockWatch, queryClient]);
 
   useEffect(() => { setCurrentPage(1); }, [debouncedSearch, added, stage, sort, dir]);
 
@@ -333,7 +375,16 @@ const Products = () => {
     setSupplierError(null);
     setSupplierErrorText(null);
     try {
-      let data = await api.getSuppliers(supplierProduct.id, platform);
+      let data: any = null;
+      // A Free user who bought this product's unlock gets its suppliers without credits.
+      if (FREE_BLUR && isFree && platform !== "amazon") {
+        try {
+          const access = await api.getProductAccess(supplierProduct.id);
+          if (access?.suppliers) data = await api.getUnlockedSuppliers(supplierProduct.id, platform);
+        } catch { data = null; }
+        if (reqId !== supplierReq.current) return;
+      }
+      if (data === null) data = await api.getSuppliers(supplierProduct.id, platform);
       if (reqId !== supplierReq.current) return;
       if (data?.status === "queued" && data?.job_id) {
         for (let i = 0; i < 60; i++) {
@@ -459,7 +510,8 @@ const Products = () => {
             </div>
             <div className="lg:ml-auto text-[12px] text-muted-foreground tabular-nums whitespace-nowrap">
               <span className="text-foreground font-medium">{visible.length}</span> products
-              {totalGmv > 0 && <> · <span className="text-foreground font-medium">{fmtUsd(totalGmv)}</span> revenue, {win ? windowText(win) : `7 days${visible.some(isEstimated7d) ? " (est.)" : ""}`}</>}
+              {FREE_BLUR && isFree && catalogueTotal ? <> of {catalogueTotal}</> : null}
+              {totalGmv > 0 && !(FREE_BLUR && visible.some(gmvLocked)) && <> · <span className="text-foreground font-medium">{fmtUsd(totalGmv)}</span> revenue, {win ? windowText(win) : `7 days${visible.some(isEstimated7d) ? " (est.)" : ""}`}</>}
             </div>
           </div>
 
@@ -510,8 +562,8 @@ const Products = () => {
                           </div>
                         </td>
                         <td className="app-td app-num"><Price p={p} /></td>
-                        <td className="app-td app-num font-medium text-foreground">{fmtUsd(revVal(p))}{!win && <Est p={p} />}<Delta v={p.gmv_growth_pct} /></td>
-                        <td className="app-td app-num">{fmtNum(unitsVal(p))}{!win && <Est p={p} />}</td>
+                        <td className="app-td app-num font-medium text-foreground">{gmvLocked(p) ? <BlurredValue seed={p.id} hint={p.gmv_bucket ? `${p.gmv_bucket}. Upgrade to see the exact revenue.` : undefined} /> : <>{fmtUsd(revVal(p))}{!win && <Est p={p} />}</>}<Delta v={p.gmv_growth_pct} /></td>
+                        <td className="app-td app-num">{gmvLocked(p) ? <BlurredValue seed={`${p.id}u`} fake={fakeUnits(p.id)} /> : <>{fmtNum(unitsVal(p))}{!win && <Est p={p} />}</>}</td>
                         <td className="app-td app-num hidden xl:table-cell">{fmtNum(p.video_views)}</td>
                         <td className="app-td app-num hidden lg:table-cell">{fmtNum(p.creator_count)}</td>
                         <td className="app-td app-num"><Score v={p.virality_score} /></td>
@@ -539,7 +591,8 @@ const Products = () => {
                       <div className="line-clamp-2 text-[13px] font-medium text-foreground">{p.product_name}</div>
                       <div className="mt-1.5 flex items-center gap-3 text-[12px] tabular-nums text-muted-foreground">
                         <span className="text-foreground"><Price p={p} /></span>
-                        <span>{fmtUsd(revVal(p))} / {winShort}{!win && isEstimated7d(p) ? " est." : ""}</span>
+                        {gmvLocked(p) ? <span className="inline-flex items-center gap-1"><BlurredValue seed={p.id} /> / {winShort}</span>
+                          : <span>{fmtUsd(revVal(p))} / {winShort}{!win && isEstimated7d(p) ? " est." : ""}</span>}
                         <StagePill phase={p.trend_phase} />
                       </div>
                     </div>
@@ -548,7 +601,9 @@ const Products = () => {
                 {pageRows.length === 0 && <Empty>No products found.</Empty>}
               </div>
 
-              {isFree && !planLoading && <UpgradeRow text="The Free plan shows the top 10 products. Pro unlocks the full list and search." />}
+              {isFree && !planLoading && (FREE_BLUR && catalogueTotal && catalogueTotal > visible.length
+                ? <UpgradeRow text={`You're seeing ${visible.length} of ${catalogueTotal} products. Revenue is shown for the top ${visible.filter(p => !gmvLocked(p)).length}.`} cta={`See all ${catalogueTotal}`} />
+                : <UpgradeRow text="The Free plan shows the top 10 products. Pro unlocks the full list and search." />)}
 
               {totalPages > 1 && (
                 <div className="flex items-center justify-between border-t border-border px-4 py-2.5">
@@ -675,7 +730,9 @@ const Products = () => {
                     <td className="app-td app-num hidden lg:table-cell">{fmtNum(c.products_promoted)}</td>
                     <td className="app-td app-num hidden lg:table-cell">{Number(c.conversion_rate) ? `${c.conversion_rate}%` : "—"}</td>
                     <td className="app-td text-right whitespace-nowrap">
-                      {isFree || c.contact_locked ? (
+                      {FREE_BLUR && c.contact_locked && c.email_masked ? (
+                        <Link to="/pricing" className="inline-flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground">{c.email_masked} <Lock className="h-3 w-3" /></Link>
+                      ) : isFree || c.contact_locked ? (
                         <Link to="/pricing" className="inline-flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground"><Lock className="h-3 w-3" /> Pro</Link>
                       ) : c.contact_email && c.contact_email !== "null" ? (
                         <a href={`mailto:${c.contact_email}`} className="text-[12px] font-medium text-foreground underline underline-offset-2">Email</a>
@@ -687,7 +744,9 @@ const Products = () => {
             </table>
             {creatorRows.length === 0 && <Empty>{creatorsLoading ? "Loading creators…" : creatorsError ? (isApiError(creatorsError) ? creatorsError.message : "Creators didn't load. Refresh the page to try again.") : creatorSearch || creatorType !== "all" ? "No creators match these filters." : "No creator data yet."}</Empty>}
           </div>
-          {isFree && <UpgradeRow text="Pro unlocks creator contact details." />}
+          {isFree && (FREE_BLUR && creatorsData?.total_available
+            ? <UpgradeRow text={`${creatorsData?.with_email_shown ?? 0} creators with emails on this page · you're seeing ${creators.length} of ${Number(creatorsData.total_available).toLocaleString()}.`} cta="Unlock contacts" />
+            : <UpgradeRow text="Pro unlocks creator contact details." />)}
         </div>
       )}
 
@@ -711,6 +770,13 @@ const Products = () => {
               {(() => {
                 const w = Number(selectedProduct.window_days);
                 const short = Number.isFinite(w) && w > 0 && w < 7 ? Math.round(w) : null;
+                if (gmvLocked(selectedProduct)) return (
+                  <>
+                    <Stat label={short ? `Revenue, ${windowText(short)}` : "Revenue, 7 days"} value={<BlurredValue seed={selectedProduct.id} />}
+                      sub={<div className="text-[11px] text-muted-foreground">{selectedProduct.gmv_bucket ? `${selectedProduct.gmv_bucket} · ` : ""}<Delta v={selectedProduct.gmv_growth_pct} /></div>} />
+                    <Stat label={short ? `Units, ${windowText(short)}` : "Units, 7 days"} value={<BlurredValue seed={`${selectedProduct.id}u`} fake={fakeUnits(selectedProduct.id)} />} />
+                  </>
+                );
                 return short ? (
                   <>
                     <Stat label={`Revenue, ${windowText(short)}`} value={fmtUsd(revenueFor(selectedProduct, short))} sub={<Delta v={selectedProduct.gmv_growth_pct} />} />
@@ -726,7 +792,7 @@ const Products = () => {
               <Stat label="Video views" value={fmtNum(selectedProduct.video_views)} />
               <Stat label="Creators" value={fmtNum(selectedProduct.creator_count)} />
               <Stat label="Score" value={`${selectedProduct.virality_score ?? 0}/100`} />
-              <Stat label="Ad spend" value={adSpendValue(selectedProduct) != null ? fmtUsd(adSpendValue(selectedProduct)) : "—"} />
+              <Stat label="Ad spend" value={gmvLocked(selectedProduct) ? <BlurredValue seed={`${selectedProduct.id}a`} fake="$1.2K" /> : adSpendValue(selectedProduct) != null ? fmtUsd(adSpendValue(selectedProduct)) : "—"} />
               <Stat label="Reviews" value={fmtNum(selectedProduct.review_count)} />
               <Stat label="First seen" value={selectedProduct.first_seen_at ? new Date(selectedProduct.first_seen_at).toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "—"} />
             </div>
@@ -741,6 +807,8 @@ const Products = () => {
                 <ShoppingBag className="h-4 w-4" strokeWidth={1.75} /> List product
               </button>
             </div>
+            {FREE_BLUR && isFree && selectedProduct.id && <SuppliersTeaser productId={String(selectedProduct.id)} />}
+            {CREATORS_V2 && selectedProduct.id && <CreatorsSection productId={String(selectedProduct.id)} />}
           </div>
         </Drawer>
       )}
