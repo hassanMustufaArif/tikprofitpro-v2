@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
+import { track, setTrackUser } from "@/lib/track";
 import ContinueToCheckout from "@/components/ContinueToCheckout";
 import {
   MIN_PASSWORD_LENGTH, isAlreadyRegistered, loginReturnUrl, readPendingPlan, savePendingPlan, signupErrorMessage,
@@ -60,6 +61,10 @@ const Signup = () => {
     if (error && !isAlreadyRegistered(error)) {
       setError(signupErrorMessage(error));
     } else {
+      if (!error) {
+        setTrackUser(email);
+        track("signup", pendingPlan ? { plan: pendingPlan } : {});
+      }
       setSuccess(true);
     }
   };

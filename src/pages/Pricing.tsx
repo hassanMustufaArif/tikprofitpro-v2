@@ -8,6 +8,7 @@ import { api, isCheckoutPlan } from "@/lib/api";
 import { savePendingPlan } from "@/lib/authFlow";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { track } from "@/lib/track";
 
 const Pricing = () => {
   const { session } = useAuth();
@@ -24,6 +25,7 @@ const Pricing = () => {
   }, [location]);
 
   const handleCheckout = async (plan: string) => {
+    track("upgrade_click", { plan, from: "pricing" });
     // If not logged in, save plan and redirect to signup
     if (!session) {
       if (!isCheckoutPlan(plan)) return;

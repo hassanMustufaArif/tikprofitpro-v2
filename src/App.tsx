@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,8 +8,11 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import Layout from "@/components/Layout";
 import Seo from "@/components/Seo";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { supabase } from "@/lib/supabase"; // copy the exact supabase import line from api.ts
+import { usePageTracking, setTrackUser } from "@/lib/track";
 import AdminReview from "./pages/AdminReview";
 import AdminUpload from "./pages/AdminUpload";
+import AdminJourney from "./pages/AdminJourney";
 import Landing from "./pages/Landing";
 import Index from "./pages/Index";
 import Products from "./pages/Products";
@@ -30,6 +34,19 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
+// Runs inside BrowserRouter: tracks page views and tells the tracker who is signed in.
+const Tracker = () => {
+  usePageTracking();
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setTrackUser(data.session?.user?.email ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setTrackUser(session?.user?.email ?? null);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+  return null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -38,6 +55,7 @@ const App = () => (
       <BrowserRouter>
         <AuthProvider>
           <Seo />
+          <Tracker />
           <Routes>
             {/* Public pages */}
             <Route path="/" element={<Landing />} />
@@ -62,6 +80,7 @@ const App = () => (
             <Route path="/settings" element={<ProtectedRoute><Layout><SettingsPage /></Layout></ProtectedRoute>} />
             <Route path="/admin/review" element={<ProtectedRoute><Layout><AdminReview /></Layout></ProtectedRoute>} />
             <Route path="/admin/upload" element={<ProtectedRoute><Layout><AdminUpload /></Layout></ProtectedRoute>} />
+            <Route path="/admin/journey" element={<ProtectedRoute><Layout><AdminJourney /></Layout></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

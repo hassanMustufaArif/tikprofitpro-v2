@@ -10,6 +10,7 @@ import { safeImageSrc } from "@/lib/safeUrl";
 import { usePlan } from "@/hooks/usePlan";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatPrice, normalizeStage } from "@/lib/productFormat";
+import { track } from "@/lib/track";
 
 const iconMap = {
   total_products: Package,
@@ -97,7 +98,7 @@ const Dashboard = () => {
               You're on the <span className="font-bold">Free Plan</span>, which shows the top 10 products. Upgrade to Pro for the full list and search.
             </p>
           </div>
-          <Link to="/pricing">
+          <Link to="/pricing" onClick={() => track("upgrade_click", { from: "dashboard_banner" })}>
             <Button variant="outline" className="border-amber-500/40 text-amber-700 hover:bg-amber-50 font-semibold shrink-0 w-full sm:w-auto min-h-[44px]">
               Upgrade to Pro →
             </Button>

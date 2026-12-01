@@ -206,11 +206,13 @@ export const api = {
     return { alreadyUnlocked: false };
   },
   createCheckout: async (plan: string) => {
-    if (!isCheckoutPlan(plan)) throw new ApiError("Unknown plan. Pick a plan on the pricing page.", { status: 0, kind: "other" });
+    if (!isCheckoutPlan(plan)) {
+      throw new ApiError("Unknown plan. Pick a plan on the pricing page.", { status: 0, kind: "other" });
+    }
     const { data: { session } } = await supabase.auth.getSession();
     const data = await apiFetch("/create-checkout", {
       method: "POST",
-      body: JSON.stringify({ email: session?.user?.email ?? '', plan }),
+      body: JSON.stringify({ email: session?.user?.email ?? "", plan }),
     });
     const checkoutUrl = safeUrl(data?.checkout_url ?? data?.url);
     if (!checkoutUrl || new URL(checkoutUrl).protocol !== "https:") {
@@ -221,4 +223,6 @@ export const api = {
     markCheckoutStarted();
     window.location.href = checkoutUrl;
   },
+  track: (data: object) =>
+    apiFetch("/track", { method: "POST", body: JSON.stringify(data) }),
 };
