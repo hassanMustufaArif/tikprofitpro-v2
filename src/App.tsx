@@ -38,6 +38,8 @@ const AffiliateCommissionTool = lazy(() => import("./pages/tools/AffiliateCommis
 const MoneyCalculatorTool = lazy(() => import("./pages/tools/MoneyCalculatorTool"));
 const EngagementRateTool = lazy(() => import("./pages/tools/EngagementRateTool"));
 const EmbedProfitCalculator = lazy(() => import("./pages/embed/EmbedProfitCalculator"));
+const BlogIndex = lazy(() => import("./pages/blog/BlogIndex"));
+const BlogPost = lazy(() => import("./pages/blog/BlogPost"));
 
 // Lists are cached for a minute and not re-fetched on every tab focus (/creators is slow when cold).
 const newQueryClient = () =>
@@ -93,6 +95,10 @@ const App = () => {
               <Route path="/tools/tiktok-money-calculator" element={<MoneyCalculatorTool />} />
               <Route path="/tools/tiktok-engagement-rate-calculator" element={<EngagementRateTool />} />
               <Route path="/embed/profit-calculator" element={<EmbedProfitCalculator />} />
+
+              {/* Blog on the main domain (canonical); posts come from GET /blog/posts on the API */}
+              <Route path="/blog" element={<BlogIndex />} />
+              <Route path="/blog/:slug" element={<BlogPost />} />
 
               {/* Dashboard pages - protected + WITH sidebar */}
               <Route path="/dashboard" element={<ProtectedRoute><AppPage><Index /></AppPage></ProtectedRoute>} />
