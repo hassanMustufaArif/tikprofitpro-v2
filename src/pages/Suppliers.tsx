@@ -10,7 +10,7 @@ const Suppliers = () => (
 
     <section className="pt-32 pb-24 max-w-5xl mx-auto px-6">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
-        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">Where to Source</h1>
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">TikTok Shop Suppliers: Where to Source Products</h1>
         <p style={{ color: "#888" }}>Popular sourcing marketplaces for TikTok Shop sellers. These are platforms, not vetted suppliers: always check reviews, order a sample and confirm specs before buying in bulk.</p>
       </motion.div>
 

@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.tsx && node scripts/prerender.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:client": "vite build",
+    "benchmarks": "python3 scripts/build-benchmarks.py --kalodata ../profitscout/data --creators ../apify/output/creators_50_2026-12-02/raw.json"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.11",

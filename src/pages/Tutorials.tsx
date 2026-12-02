@@ -26,7 +26,7 @@ function TutorialsContent() {
       <div className="space-y-3 text-center">
         <div className="flex items-center justify-center gap-2">
           <PlayCircle className="h-7 w-7 text-primary" />
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground">Tutorials</h1>
+          <h1 className="text-3xl md:text-4xl font-bold text-foreground">TikTok Shop Product Research Tutorials</h1>
         </div>
         <p className="text-muted-foreground max-w-2xl mx-auto">
           Learn how to get the most out of TikProfitPro with our video guides.

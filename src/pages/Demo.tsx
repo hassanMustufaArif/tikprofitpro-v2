@@ -12,7 +12,7 @@ export default function Demo() {
         <div className="max-w-[800px] mx-auto space-y-8">
           <div className="text-center space-y-3">
             <h1 className="text-3xl md:text-4xl font-bold text-foreground">
-              See TikProfitPro in Action
+              TikProfitPro Demo: See It in Action
             </h1>
             <p className="text-muted-foreground">
               A short product walkthrough: how to spot winning TikTok Shop products,

@@ -1,12 +1,12 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { AuthProvider } from "@/contexts/AuthContext";
-import Seo from "@/components/Seo";
+import RouteSEO from "@/components/RouteSEO";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { usePageTracking } from "@/lib/track";
 
@@ -34,11 +34,10 @@ const Refund = lazy(() => import("./pages/Refund"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 // Lists are cached for a minute and not re-fetched on every tab focus (/creators is slow when cold).
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 60_000, refetchOnWindowFocus: false } },
-});
+const newQueryClient = () =>
+  new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, refetchOnWindowFocus: false } } });
 
-// Runs inside BrowserRouter: tracks page views (the API reads who is signed in from the token).
+// Runs inside the router: tracks page views (the API reads who is signed in from the token).
 const Tracker = () => {
   usePageTracking();
   return null;
@@ -50,14 +49,19 @@ const PageFallback = () => (
   </div>
 );
 
-const App = () => (
+/**
+ * The whole app below the router. main.tsx wraps it in BrowserRouter; the build-time prerender
+ * (src/entry-server.tsx) wraps it in StaticRouter, so both render the same tree.
+ */
+const App = () => {
+  const [queryClient] = useState(newQueryClient);
+  return (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
         <AuthProvider>
-          <Seo />
+          <RouteSEO />
           <Tracker />
           <Suspense fallback={<PageFallback />}>
             <Routes>
@@ -87,10 +91,10 @@ const App = () => (
             </Routes>
           </Suspense>
         </AuthProvider>
-      </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 // The sidebar shell renders while the page chunk loads, so navigating between app pages doesn't blank the screen.
 function AppPage({ children }: { children: ReactNode }) {
