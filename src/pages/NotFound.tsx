@@ -1,24 +1,25 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import { href } from "@/seo/site";
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
-        </a>
-      </div>
+/** Rendered for unknown paths. The build also writes it to dist/404.html so the host answers 404. */
+const NotFound = () => (
+  <div data-page="not-found" className="mk-page flex min-h-screen items-center justify-center px-5">
+    <Helmet>
+      <title>Page Not Found | TikProfitPro</title>
+      <meta name="robots" content="noindex, follow" />
+    </Helmet>
+    <div className="max-w-md text-center">
+      <h1 className="mb-3 text-4xl font-semibold tracking-tight">Page not found</h1>
+      <p className="mb-6 text-[#55595F]">This page doesn't exist or has moved. These might help:</p>
+      <ul className="space-y-2 text-[15px]">
+        <li><Link className="underline" to="/">TikTok Shop product research (home)</Link></li>
+        <li><Link className="underline" to={href("/tools/tiktok-shop-profit-calculator")}>Free TikTok Shop profit calculator</Link></li>
+        <li><Link className="underline" to={href("/blog")}>TikTok Shop seller guides</Link></li>
+        <li><Link className="underline" to={href("/pricing")}>Pricing</Link></li>
+      </ul>
     </div>
-  );
-};
+  </div>
+);
 
 export default NotFound;

@@ -8,7 +8,7 @@ import { PrerenderDataProvider, type PrerenderData } from "@/lib/prerenderData";
 import { STATIC_ROUTES } from "@/seo/routes";
 
 export { STATIC_ROUTES };
-export { prerenderPaths, sitemapEntries } from "@/seo/prerenderManifest";
+export { prerenderPaths, sitemapEntries, APP_SHELL_PATHS } from "@/seo/prerenderManifest";
 
 type Rendered = { html: string; head: string; htmlAttributes: string };
 

@@ -3,14 +3,13 @@
   "generated_at": "2026-12-02",
   "min_sample": 15,
   "products": {
-    "source": "Kalodata US category exports (top products by revenue per category)",
+    "source": "TikProfitPro product database snapshot (top-selling TikTok Shop US products per category)",
     "date_ranges": [
       "2026-01-25~2026-02-23"
     ],
     "rows": 639,
     "inputs": [
       {
-        "file": "beauty_tools_export.csv",
         "rows": 18,
         "kept_after_dedupe": 18,
         "date_ranges": [
@@ -18,7 +17,6 @@
         ]
       },
       {
-        "file": "fashion_export.csv",
         "rows": 100,
         "kept_after_dedupe": 100,
         "date_ranges": [
@@ -26,7 +24,6 @@
         ]
       },
       {
-        "file": "haircare_export.csv",
         "rows": 100,
         "kept_after_dedupe": 100,
         "date_ranges": [
@@ -34,7 +31,6 @@
         ]
       },
       {
-        "file": "health_export.csv",
         "rows": 100,
         "kept_after_dedupe": 100,
         "date_ranges": [
@@ -42,7 +38,6 @@
         ]
       },
       {
-        "file": "kitchen_export.csv",
         "rows": 159,
         "kept_after_dedupe": 159,
         "date_ranges": [
@@ -50,7 +45,6 @@
         ]
       },
       {
-        "file": "pets_export.csv",
         "rows": 100,
         "kept_after_dedupe": 100,
         "date_ranges": [
@@ -58,7 +52,6 @@
         ]
       },
       {
-        "file": "phone_export.csv",
         "rows": 62,
         "kept_after_dedupe": 62,
         "date_ranges": [
@@ -102,6 +95,10 @@
         "path": "Kitchenware",
         "level": 1,
         "parent": null,
+        "top_subcategory": {
+          "name": "Drinkware",
+          "n": 41
+        },
         "n": 159,
         "price": {
           "median": 28.33,
@@ -136,6 +133,10 @@
         "path": "Beauty & Personal Care",
         "level": 1,
         "parent": null,
+        "top_subcategory": {
+          "name": "Men's Care",
+          "n": 100
+        },
         "n": 118,
         "price": {
           "median": 18.94,
@@ -170,6 +171,10 @@
         "path": "Fashion Accessories",
         "level": 1,
         "parent": null,
+        "top_subcategory": {
+          "name": "Hair Extensions & Wigs",
+          "n": 88
+        },
         "n": 100,
         "price": {
           "median": 61.53,
@@ -204,6 +209,10 @@
         "path": "Health",
         "level": 1,
         "parent": null,
+        "top_subcategory": {
+          "name": "Nutrition & Wellness",
+          "n": 98
+        },
         "n": 100,
         "price": {
           "median": 36.55,
@@ -238,6 +247,10 @@
         "path": "Pet Supplies",
         "level": 1,
         "parent": null,
+        "top_subcategory": {
+          "name": "Dog & Cat Furniture",
+          "n": 19
+        },
         "n": 100,
         "price": {
           "median": 32.53,
@@ -272,6 +285,10 @@
         "path": "Phones & Electronics",
         "level": 1,
         "parent": null,
+        "top_subcategory": {
+          "name": "Phones and Accessories",
+          "n": 61
+        },
         "n": 62,
         "price": {
           "median": 26.12,
@@ -765,7 +782,7 @@
     ]
   },
   "creators": {
-    "source": "Apify TikTok Shop creator fetch for 50 trending US products",
+    "source": "TikProfitPro creator database snapshot (creators promoting 50 trending TikTok Shop US products)",
     "fetched": "2026-12-01",
     "creators": 300,
     "videos": 448,

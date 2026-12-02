@@ -17,6 +17,8 @@ export type RouteSeo = {
   /** Canonical points at another URL (e.g. the in-app copy of a public tool). Not in the sitemap. */
   canonicalPath?: string;
   jsonLd?: () => JsonLd[];
+  /** The page renders its own SEOHead (with page-specific JSON-LD) from this entry; RouteSEO skips it. */
+  selfHead?: boolean;
   /** Prerender this route at build time (default true). */
   prerender?: boolean;
 };
@@ -71,6 +73,63 @@ export const STATIC_ROUTES: Record<string, RouteSeo> = {
     priority: 0.5,
     changefreq: "monthly",
     canonicalPath: "/tools/tiktok-shop-profit-calculator",
+  },
+  "/tools": {
+    title: "Free TikTok Shop Calculators for Sellers and Creators",
+    description:
+      "Free TikTok Shop calculators, no sign-up: profit and break-even ROAS after the 6% fee, affiliate earnings, creator pay and engagement rate, with sources.",
+    priority: 0.8,
+    changefreq: "monthly",
+    jsonLd: () => [breadcrumbLd([{ name: "Home", path: "/" }, { name: "Free tools", path: "/tools" }])],
+  },
+  "/tools/tiktok-shop-profit-calculator": {
+    title: "TikTok Shop Profit Calculator (Free, 2026 US Fees)",
+    description:
+      "Free TikTok Shop profit calculator: enter price, cost, shipping and creator commission to see profit, margin and break-even after the 6% US referral fee.",
+    priority: 0.9,
+    changefreq: "monthly",
+    selfHead: true,
+  },
+  "/tools/tiktok-affiliate-commission-calculator": {
+    title: "TikTok Affiliate Commission Calculator for Creators",
+    description:
+      "Estimate TikTok Shop affiliate earnings from price, commission rate, views and conversion rate, with median commission rates by category. Free, no login.",
+    priority: 0.8,
+    changefreq: "monthly",
+    selfHead: true,
+  },
+  "/tools/tiktok-money-calculator": {
+    title: "TikTok Money Calculator: Creator Rewards & Brand Deals",
+    description:
+      "Estimate TikTok Creator Rewards pay and sponsored post rates from your views and niche, with earnings at 10K to 1M views and every estimate range cited.",
+    priority: 0.8,
+    changefreq: "monthly",
+    selfHead: true,
+  },
+  "/tools/tiktok-engagement-rate-calculator": {
+    title: "TikTok Engagement Rate Calculator with Tier Benchmarks",
+    description:
+      "Calculate TikTok engagement rate from followers, likes, comments and shares, then compare it with the median for your follower tier. Free and no sign-up.",
+    priority: 0.8,
+    changefreq: "monthly",
+    selfHead: true,
+  },
+  "/embed/profit-calculator": {
+    title: "Embeddable TikTok Shop Profit Calculator | TikProfitPro",
+    description:
+      "A free TikTok Shop profit calculator for blogs and newsletters: paste one iframe to show profit, margin and break-even ROAS after the 6% referral fee.",
+    priority: 0.1,
+    changefreq: "yearly",
+    noindex: true,
+  },
+  "/products": {
+    title: "Trending TikTok Shop Products: Top 10 Free List (US)",
+    description:
+      "Browse trending TikTok Shop US products with sales momentum, virality scores and supplier links. Free accounts see the top 10; Pro unlocks the full list.",
+    priority: 0.5,
+    changefreq: "daily",
+    noindex: true,
+    prerender: false,
   },
   "/signup": {
     title: "Sign Up Free for TikTok Shop Product Research | TikProfitPro",

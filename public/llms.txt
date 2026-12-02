@@ -13,6 +13,14 @@
 - Pro: $39 per month: full product list, product search, 50 sourcing credits a month.
 - Single product unlocks ($1) may be offered to free accounts; see https://tikprofitpro.shop/pricing/ for what is live.
 
+## Free calculators (no login)
+- TikTok Shop profit calculator (net profit, margin, break-even ROAS after the 6% referral fee): https://tikprofitpro.shop/tools/tiktok-shop-profit-calculator/
+- Profit calculator by category, with category price and commission benchmarks: https://tikprofitpro.shop/tools/tiktok-shop-profit-calculator/kitchenware/ (and other categories listed on the calculator page)
+- TikTok affiliate commission calculator (creator earnings from views, conversion and commission): https://tikprofitpro.shop/tools/tiktok-affiliate-commission-calculator/
+- TikTok money calculator (Creator Rewards and sponsored-post estimates, cited ranges): https://tikprofitpro.shop/tools/tiktok-money-calculator/
+- TikTok engagement rate calculator (with follower-tier benchmarks): https://tikprofitpro.shop/tools/tiktok-engagement-rate-calculator/
+- All tools: https://tikprofitpro.shop/tools/
+
 ## Key pages
 - Home: https://tikprofitpro.shop/
 - Pricing: https://tikprofitpro.shop/pricing/

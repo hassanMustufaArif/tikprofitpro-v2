@@ -97,7 +97,8 @@ def load_kalodata(folder):
             seen.add(key)
             rows.append(x)
             kept += 1
-        inputs.append({"file": os.path.basename(f), "rows": len(data), "kept_after_dedupe": kept,
+        # File names stay out of the published JSON; only counts and windows are kept.
+        inputs.append({"rows": len(data), "kept_after_dedupe": kept,
                        "date_ranges": sorted({x.get("Date Range", "") for x in data})})
     return rows, inputs
 
@@ -143,7 +144,14 @@ def build_categories(rows):
         if len(rs) < MIN_N:
             skipped.append({"name": name, "n": len(rs), "reason": f"fewer than {MIN_N} products"})
             continue
-        cats.append({"slug": slugify(name), "name": name, "path": name, "level": 1, "parent": None, **summarize(rs)})
+        subs = {}
+        for x in rs:
+            parts = [p.strip() for p in (x.get("Category") or "").split(">") if p.strip()]
+            if len(parts) > 1:
+                subs[parts[1]] = subs.get(parts[1], 0) + 1
+        top = max(subs.items(), key=lambda kv: kv[1]) if subs else None
+        cats.append({"slug": slugify(name), "name": name, "path": name, "level": 1, "parent": None,
+                     "top_subcategory": {"name": top[0], "n": top[1]} if top else None, **summarize(rs)})
     for (p, name), rs in sorted(by2.items(), key=lambda kv: -len(kv[1])):
         parent_n = len(by1[p])
         if len(rs) < MIN_N:
@@ -191,7 +199,7 @@ def build_creators(path):
                    for m in [re.search(r"\d{4}-\d{2}-\d{2}", str(v.get("uploadedAt") or ""))] if m)
     fetched = re.search(r"\d{4}-\d{2}-\d{2}", str((d.get("runs") or [{}])[-1].get("finishedAt") or ""))
     return {
-        "source": "Apify TikTok Shop creator fetch for 50 trending US products",
+        "source": "TikProfitPro creator database snapshot (creators promoting 50 trending TikTok Shop US products)",
         "fetched": fetched.group(0) if fetched else None,
         "creators": len(creators),
         "videos": sum(t["videos"] for t in tiers),
@@ -218,7 +226,9 @@ def main():
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "min_sample": MIN_N,
         "products": {
-            "source": "Kalodata US category exports (top products by revenue per category)",
+            # Public label (owner decision pending, see changelog): third-party exports imported into
+            # the TikProfitPro product database. Only category-level aggregates are published.
+            "source": "TikProfitPro product database snapshot (top-selling TikTok Shop US products per category)",
             "date_ranges": ranges,
             "rows": len(rows),
             "inputs": inputs,

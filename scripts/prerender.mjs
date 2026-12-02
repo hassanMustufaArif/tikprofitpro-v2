@@ -115,11 +115,33 @@ async function main() {
     }
     const rendered = await ssr.render(route, data);
     if (!rendered.head.includes("<title")) throw new Error(`${route}: no <title> in rendered head`);
+    if (rendered.html.includes('data-page="not-found"')) throw new Error(`${route}: rendered the 404 page; it must not be served as a 200`);
     const file = outFile(route);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, inject(template, { ...rendered, data, url: route }));
     count++;
   }
+  // 404.html: with it present, Cloudflare Pages answers 404 (not the SPA home page) for unknown paths.
+  // The page holds the NotFound markup but no data-prerendered attribute, so the client renders
+  // fresh: a blog post published after this build still loads (as a 404 until the next deploy).
+  const nf = await ssr.render("/__not-found__", {});
+  fs.writeFileSync(
+    path.join(dist, "404.html"),
+    template.replace(/<title>[\s\S]*?<\/title>\s*/, "").replace("<!--app-head-->", nf.head)
+      .replace(/<div id="root">\s*<!--app-html-->\s*<\/div>/, `<div id="root">${nf.html}</div>`),
+  );
+
+  // Client-only screens: an empty noindex shell so the host serves them with 200.
+  const shellHead = '<title>TikProfitPro</title>\n    <meta name="robots" content="noindex, nofollow" />';
+  const shell = template.replace(/<title>[\s\S]*?<\/title>\s*/, "").replace("<!--app-head-->", shellHead)
+    .replace(/<div id="root">\s*<!--app-html-->\s*<\/div>/, '<div id="root"></div>');
+  for (const route of ssr.APP_SHELL_PATHS) {
+    const file = outFile(route);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, shell);
+  }
+  log(`404.html and ${ssr.APP_SHELL_PATHS.length} app shell(s) written`);
+
   const today = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(path.join(dist, "sitemap.xml"), sitemapXml(ssr.sitemapEntries(postRefs), today));
 

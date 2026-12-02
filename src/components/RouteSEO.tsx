@@ -8,7 +8,7 @@ export default function RouteSEO() {
   const { pathname } = useLocation();
   const key = routeKey(pathname);
   const meta = STATIC_ROUTES[key];
-  if (!meta) return null;
+  if (!meta || meta.selfHead) return null;
   return (
     <SEOHead
       title={meta.title}

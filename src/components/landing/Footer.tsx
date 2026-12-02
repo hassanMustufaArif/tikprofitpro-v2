@@ -3,19 +3,26 @@ import { Link } from "react-router-dom";
 const COLS: { title: string; links: { label: string; to: string; external?: boolean }[] }[] = [
   { title: "Product", links: [
     { label: "Features", to: "/#features" },
-    { label: "Pricing", to: "/pricing" },
-    { label: "Profit calculator", to: "/calculator" },
-    { label: "Where to source", to: "/suppliers" },
+    { label: "Pricing", to: "/pricing/" },
+    { label: "Where to source", to: "/suppliers/" },
+    { label: "Demo", to: "/demo/" },
+  ]},
+  { title: "Free tools", links: [
+    { label: "TikTok Shop profit calculator", to: "/tools/tiktok-shop-profit-calculator/" },
+    { label: "Affiliate commission calculator", to: "/tools/tiktok-affiliate-commission-calculator/" },
+    { label: "TikTok money calculator", to: "/tools/tiktok-money-calculator/" },
+    { label: "Engagement rate calculator", to: "/tools/tiktok-engagement-rate-calculator/" },
   ]},
   { title: "Learn", links: [
-    { label: "Tutorials", to: "/tutorials" },
-    { label: "Blog", to: "https://blog.tikprofitpro.shop/", external: true },
+    { label: "TikTok Shop profit benchmarks 2026", to: "/reports/tiktok-shop-profit-benchmarks/" },
+    { label: "Blog", to: "/blog/" },
+    { label: "Tutorials", to: "/tutorials/" },
   ]},
   { title: "Company", links: [
     { label: "Sign up", to: "/signup" },
     { label: "Log in", to: "/login" },
-    { label: "Terms", to: "/terms" },
-    { label: "Refund policy", to: "/refund" },
+    { label: "Terms", to: "/terms/" },
+    { label: "Refund policy", to: "/refund/" },
     { label: "Contact support", to: "mailto:support@tikprofitpro.shop", external: true },
   ]},
 ];
@@ -27,7 +34,7 @@ export default function Footer({ variant = "dark" }: { variant?: "light" | "dark
     : { wrap: "border-white/[0.07] bg-[#080808] text-[#EDEEF0]", head: "text-[#EDEEF0]", link: "text-[#8A9099] hover:text-white", line: "border-white/[0.07]", fine: "text-[#5E636B]" };
   return (
     <footer className={`border-t ${c.wrap}`}>
-      <div className="max-w-[1200px] mx-auto px-5 md:px-8 py-12 md:py-16 grid gap-10 md:grid-cols-[1.4fr,1fr,1fr,1fr]">
+      <div className="max-w-[1200px] mx-auto px-5 md:px-8 py-12 md:py-16 grid gap-10 md:grid-cols-[1.4fr,1fr,1fr,1fr,1fr]">
         <div>
           <img src="/tikprofitpro_logo.svg" alt="TikProfitPro" style={{ height: 26 }} />
           <p className={`mt-3 max-w-xs text-[14px] leading-relaxed ${light ? "text-[#6B6F76]" : "text-[#8A9099]"}`}>

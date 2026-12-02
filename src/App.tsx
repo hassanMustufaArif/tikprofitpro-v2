@@ -32,6 +32,12 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Refund = lazy(() => import("./pages/Refund"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const ToolsHub = lazy(() => import("./pages/tools/ToolsHub"));
+const ProfitCalculatorTool = lazy(() => import("./pages/tools/ProfitCalculatorTool"));
+const AffiliateCommissionTool = lazy(() => import("./pages/tools/AffiliateCommissionTool"));
+const MoneyCalculatorTool = lazy(() => import("./pages/tools/MoneyCalculatorTool"));
+const EngagementRateTool = lazy(() => import("./pages/tools/EngagementRateTool"));
+const EmbedProfitCalculator = lazy(() => import("./pages/embed/EmbedProfitCalculator"));
 
 // Lists are cached for a minute and not re-fetched on every tab focus (/creators is slow when cold).
 const newQueryClient = () =>
@@ -78,6 +84,15 @@ const App = () => {
               <Route path="/reset" element={<ResetPassword />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/refund" element={<Refund />} />
+
+              {/* Free tools (no login), category calculators and the iframe embed */}
+              <Route path="/tools" element={<ToolsHub />} />
+              <Route path="/tools/tiktok-shop-profit-calculator" element={<ProfitCalculatorTool />} />
+              <Route path="/tools/tiktok-shop-profit-calculator/:category" element={<ProfitCalculatorTool />} />
+              <Route path="/tools/tiktok-affiliate-commission-calculator" element={<AffiliateCommissionTool />} />
+              <Route path="/tools/tiktok-money-calculator" element={<MoneyCalculatorTool />} />
+              <Route path="/tools/tiktok-engagement-rate-calculator" element={<EngagementRateTool />} />
+              <Route path="/embed/profit-calculator" element={<EmbedProfitCalculator />} />
 
               {/* Dashboard pages - protected + WITH sidebar */}
               <Route path="/dashboard" element={<ProtectedRoute><AppPage><Index /></AppPage></ProtectedRoute>} />
