@@ -187,6 +187,24 @@ export const api = {
   adminSourcingRuns: () => apiFetch("/admin/sourcing/runs"),
   adminAddSupplier: (data: object) =>
     apiFetch("/admin/suppliers", { method: "POST", body: JSON.stringify(data) }),
+  // Creators v2 + Free blur (server applies every lock; see CREATORS_V2.md in the API repo)
+  getProductCreators: (productId: string) => apiFetch(`/products/${productId}/creators`),
+  getSuppliersTeaser: (productId: string) => apiFetch(`/products/${productId}/suppliers-teaser`),
+  getUnlockedSuppliers: (productId: string, platform: string) =>
+    apiFetch(`/products/${productId}/unlocked-suppliers/${platform}`),
+  getProductAccess: (productId: string) => apiFetch(`/products/${productId}/access`),
+  claimUnlock: (productId: string) => apiFetch(`/products/${productId}/unlock/claim`, { method: "POST" }),
+  // One-time Lemon Squeezy checkout for the "Unlock product" variant. Redirects to Lemon Squeezy.
+  createUnlockCheckout: async (productId: string) => {
+    const data = await apiFetch("/create-unlock-checkout", { method: "POST", body: JSON.stringify({ product_id: productId }) });
+    if (data?.already_unlocked) return { alreadyUnlocked: true };
+    const checkoutUrl = safeUrl(data?.checkout_url);
+    if (!checkoutUrl || new URL(checkoutUrl).protocol !== "https:") {
+      throw new ApiError(API_MESSAGES.server, { status: 0, kind: "server" });
+    }
+    window.location.href = checkoutUrl;
+    return { alreadyUnlocked: false };
+  },
   createCheckout: async (plan: string) => {
     if (!isCheckoutPlan(plan)) {
       throw new ApiError("Unknown plan. Pick a plan on the pricing page.", { status: 0, kind: "other" });
