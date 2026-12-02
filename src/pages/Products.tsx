@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import {
   Search, Loader2, X, Lock, ChevronLeft, ChevronRight, ChevronDown, ArrowUpRight,
   ArrowDown, ArrowUp, Package, ShoppingBag, Factory, ExternalLink,
@@ -13,12 +13,14 @@ import { usePlan } from "@/hooks/usePlan";
 import { calcProfit, DEFAULT_CREATOR_PCT, DEFAULT_REFERRAL_PCT } from "@/lib/fees";
 import { safeUrl, safeImageSrc } from "@/lib/safeUrl";
 import {
-  displayPrice, isEstimated7d, latestDataDate, rankSuppliers, normalizeStage, stagesPresent,
+  displayPrice, isEstimated7d, latestDataDate, rankSuppliers, normalizeStage, stagesPresent, STAGE_ORDER,
   commonWindowDays, windowText, revenueFor, unitsFor,
 } from "@/lib/productFormat";
 import { useAuth } from "@/contexts/AuthContext";
-import { fetchAllProducts, shopFootprint } from "@/lib/productPaging";
-import { CREATORS_V2, FREE_BLUR } from "@/lib/flags";
+import {
+  shopFootprint, productPageParams, readProductPage, catalogueTotal, pageWindow, PAGE_SIZE,
+} from "@/lib/productPaging";
+import { useServerConfig } from "@/hooks/useServerConfig";
 import { BlurredValue, CreatorsSection, SuppliersTeaser } from "@/components/ProductUnlock";
 
 /* ─────────────────────────── formatting ─────────────────────────── */
@@ -194,8 +196,8 @@ const UpgradeRow = ({ text, cta }: { text: string; cta?: string }) => (
   </div>
 );
 
-// Free blur: the API sent no revenue for this row (gmv_locked); show a fake blurred value instead.
-const gmvLocked = (p: any) => FREE_BLUR && p?.gmv_locked === true;
+// Free blur: the API sent no revenue for this row (gmv_locked). The server decides; no client flag.
+const gmvLocked = (p: any) => p?.gmv_locked === true;
 const fakeUnits = (seed: any) => ["1.4K", "820", "3.1K", "560", "2.2K"][String(seed ?? "").length % 5];
 
 /* ─────────────────────────── config ─────────────────────────── */
@@ -216,7 +218,7 @@ const PLATFORMS = [
   { id: "amazon",     label: "Amazon (beta)", note: "US retail" },
 ];
 
-const ITEMS_PER_PAGE = 25;
+const ITEMS_PER_PAGE = PAGE_SIZE;
 
 /* ─────────────────────────── page ─────────────────────────── */
 
@@ -250,7 +252,7 @@ const Products = () => {
   }, [selectedProduct?.id]);
 
   const { user, loading: authLoading } = useAuth();
-  const { plan, isFree, isLoading: planLoading } = usePlan();
+  const { plan: mePlan, isLoading: planLoading } = usePlan();
   const { data: creditsData } = useQuery({ queryKey: ["credits"], queryFn: () => api.getCredits(), retry: false, enabled: !!user });
 
   useEffect(() => {
@@ -258,29 +260,41 @@ const Products = () => {
     return () => clearTimeout(t);
   }, [search]);
 
-  // Free search is ignored by the server (it returns the same top 10), so Free never sends a query.
-  const activeSearch = isFree ? "" : debouncedSearch.trim().length >= 2 ? debouncedSearch.trim() : "";
+  // The plan the server applied to the last list response wins; /me is only the first guess.
+  const [listPlan, setListPlan] = useState<string | null>(null);
+  useEffect(() => { setListPlan(null); }, [user?.id]);
+  const plan = listPlan ?? mePlan;
+  const isFree = plan === "free";
+  const planKnown = listPlan !== null || !planLoading;
 
-  // Wait for the auth session before the first fetch: otherwise the first request goes out
-  // signed-out (free top 10) and Pro users see a spinner / "0 products" until a refetch.
-  const { data: products = [], isLoading: productsLoading, error } = useQuery({
-    // The plan is part of the key: a list fetched while Free (top 10) must not be reused for 5 minutes
-    // once the same user is Pro (plans audit 2026-11-14).
-    queryKey: ["products-list", user?.id ?? "anon", plan, activeSearch],
-    enabled: !authLoading && !planLoading,
+  // Free search and filters are ignored by the server (it returns the same top 10), so Free sends neither;
+  // stage / launched / sort are applied to those 10 rows on the client instead.
+  const activeSearch = isFree ? "" : debouncedSearch.trim().length >= 2 ? debouncedSearch.trim() : "";
+  const serverStage = isFree ? "all" : stage;
+
+  // One page per request (server-side paging). Fires as soon as the session is known (signed out: anon),
+  // without waiting for /me: the response says which plan the server applied.
+  const { data: page, isLoading: productsLoading, isPlaceholderData, error } = useQuery({
+    queryKey: ["products-list", user?.id ?? "anon", activeSearch, serverStage, currentPage],
+    enabled: !authLoading,
+    placeholderData: keepPreviousData,
     staleTime: 5 * 60_000,
     refetchOnWindowFocus: false,
     retry: (count, err) => count < 1 && !(isApiError(err) && ["auth", "upgrade", "forbidden", "rate_limit"].includes(err.kind)),
     queryFn: async () => {
-      if (activeSearch) return (await api.searchProducts(activeSearch, 100))?.products ?? [];
-      // The API returns at most 100 per call (10 for Free); see fetchAllProducts.
-      return fetchAllProducts((p) => api.getProducts(p), () => api.getStats());
+      const params = productPageParams({ page: currentPage, stage: serverStage, search: activeSearch });
+      const offset = Number(params.offset);
+      const res = activeSearch
+        ? await api.searchProducts(activeSearch, PAGE_SIZE, offset)
+        : await api.getProducts(params);
+      return readProductPage(res, offset);
     },
   });
-  const isLoading = authLoading || planLoading || productsLoading;
-  // "10 of 200": the size of the full list behind the Free cap (public /stats).
-  const { data: statsData } = useQuery({ queryKey: ["stats"], queryFn: () => api.getStats(), enabled: FREE_BLUR && isFree, staleTime: 5 * 60_000, retry: false });
-  const catalogueTotal: number | null = Number(statsData?.stats?.total_products) || null;
+  useEffect(() => { if (page?.plan) setListPlan(page.plan); }, [page?.plan]);
+  const config = useServerConfig(page?.raw);
+  const FREE_BLUR = config.features.free_blur;
+  const CREATORS_V2 = config.features.creators_v2;
+  const isLoading = authLoading || productsLoading;
 
   // Back from the unlock checkout (/products?unlock=success&product=<id>): re-read until the webhook landed.
   const location = useLocation();
@@ -315,10 +329,11 @@ const Products = () => {
     return () => { stop = true; };
   }, [unlockWatch, queryClient]);
 
-  useEffect(() => { setCurrentPage(1); }, [debouncedSearch, added, stage, sort, dir]);
+  // Search and stage change the server's list; launched / sort only reorder or narrow the page on screen.
+  useEffect(() => { setCurrentPage(1); }, [debouncedSearch, stage]);
 
   const creditInfo = creditsData?.credits ?? creditsData ?? {};
-  const items: any[] = Array.isArray(products) ? products : (products as any)?.products ?? [];
+  const items: any[] = useMemo(() => page?.rows ?? [], [page]);
 
   const onSort = (k: SortKey) => {
     if (k === sort) setDir(d => (d === "desc" ? "asc" : "desc"));
@@ -328,7 +343,8 @@ const Products = () => {
   const rows = useMemo(() => {
     const days = ADDED.find(f => f.id === added)?.days ?? null;
     let r = days !== null ? items.filter(p => isNewProduct(p, days)) : items;
-    if (stage !== "all") r = r.filter(p => normalizeStage(p.trend_phase) === stage);
+    // Paid pages are already stage-filtered by the server (which also splits v1 "watch" rows).
+    if (isFree && stage !== "all") r = r.filter(p => normalizeStage(p.trend_phase) === stage);
     const val = (p: any): number => {
       switch (sort) {
         case "gmv": return Number(p.gmv_7d) || 0;
@@ -341,19 +357,32 @@ const Products = () => {
       }
     };
     return [...r].sort((a, b) => (dir === "desc" ? val(b) - val(a) : val(a) - val(b)));
-  }, [items, added, stage, sort, dir]);
+  }, [items, added, stage, sort, dir, isFree]);
 
-  const visible = isFree && !planLoading ? rows.slice(0, 10) : rows;
-  const totalPages = Math.max(1, Math.ceil(visible.length / ITEMS_PER_PAGE));
-  const pageRows = visible.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+  // The server already capped Free at its limit and returns one page for paid plans.
+  const visible = rows;
+  const pageRows = rows;
+  const listTotal: number | null = page?.total ?? null;
+  const totalPages: number | null = listTotal != null ? Math.max(1, Math.ceil(listTotal / ITEMS_PER_PAGE)) : null;
+  const hasMore = !!page?.hasMore;
+  const catalogueSize = isFree ? catalogueTotal(page?.raw, items.length) : null;
+  const firstRow = page?.offset ?? 0;   // the rows on screen (the previous page while the next loads)
   // FastMoss exports are 1-day windows. When every row shares one window, show that window's real
   // revenue/units with an honest label instead of a "7d" figure extrapolated x7.
   const win = commonWindowDays(items);
   const revVal = (p: any): number | null => (win ? revenueFor(p, win) : Number(p.gmv_7d) || null);
   const unitsVal = (p: any): number | null => (win ? unitsFor(p, win) : Number(p.units_sold_7d) || null);
   const winShort = win ? `${win}d` : "7d";
-  const stageOptions = ["all", ...stagesPresent(items)];
-  const totalGmv = visible.reduce((s, p) => s + (revVal(p) || 0), 0);
+  // Stage chips: every stage seen so far (a server-filtered page only holds one stage).
+  const [seenStages, setSeenStages] = useState<string[]>([]);
+  useEffect(() => {
+    const present = stagesPresent(items);
+    setSeenStages(prev => (present.every(s => prev.includes(s)) ? prev : [...new Set([...prev, ...present])]));
+  }, [items]);
+  const stageOptions = ["all", ...STAGE_ORDER.filter(s => seenStages.includes(s) || s === stage)];
+  // A revenue total only means something when the whole list is on screen.
+  const wholeList = listTotal != null && listTotal === items.length;
+  const totalGmv = wholeList ? visible.reduce((s, p) => s + (revVal(p) || 0), 0) : 0;
   const asOf = latestDataDate(items);
   // How big the selected shop is in the current product list (paid users have the whole list).
   const selectedShopFootprint = selectedShop && !isFree ? shopFootprint(items, selectedShop.shop_name, revVal) : null;
@@ -437,8 +466,17 @@ const Products = () => {
   const closeSupplier = () => { supplierReq.current += 1; setSupplierLoading(false); setSupplierProduct(null); };
 
   /* ── shops & creators ── */
-  const { data: shopsData, error: shopsError, isLoading: shopsLoading } = useQuery({ queryKey: ["shops"], queryFn: () => api.getShops({ limit: "50", sort_by: "gmv_total" }) });
-  const { data: creatorsData, error: creatorsError, isLoading: creatorsLoading } = useQuery({ queryKey: ["creators"], queryFn: () => api.getCreators() });
+  // Only the open tab loads; the plan is in the key so an upgrade never reuses the Free rows.
+  const { data: shopsData, error: shopsError, isLoading: shopsLoading } = useQuery({
+    queryKey: ["shops", plan], enabled: activeTab === "shops" && planKnown,
+    retry: (count, err) => count < 1 && !(isApiError(err) && err.kind === "rate_limit"),
+    queryFn: () => api.getShops({ limit: "50", sort_by: "gmv_total" }),
+  });
+  const { data: creatorsData, error: creatorsError, isLoading: creatorsLoading } = useQuery({
+    queryKey: ["creators", plan], enabled: activeTab === "creators" && planKnown,
+    retry: (count, err) => count < 1 && !(isApiError(err) && err.kind === "rate_limit"),
+    queryFn: () => api.getCreators(),
+  });
   const shops: any[] = shopsData?.shops ?? [];
   const creators: any[] = creatorsData?.creators ?? [];
 
@@ -452,7 +490,7 @@ const Products = () => {
     .sort((a, b) => (b.gmv_total ?? 0) - (a.gmv_total ?? 0));
 
   const tabs = [
-    { id: "products", label: "Products", count: items.length },
+    { id: "products", label: "Products", count: listTotal ?? items.length },
     { id: "shops", label: "New shops", count: shops.length },
     { id: "creators", label: "Creators", count: creators.length },
   ] as const;
@@ -484,7 +522,7 @@ const Products = () => {
         <div className="app-panel overflow-hidden">
           {/* Filter bar */}
           <div className="flex flex-col lg:flex-row lg:items-center gap-2 border-b border-border p-3">
-            {planLoading ? (
+            {!planKnown ? (
               <div className="h-8 w-full lg:w-72 rounded-md bg-muted animate-pulse" aria-hidden />
             ) : isFree ? (
               <Link to="/pricing" onClick={() => track("upgrade_click", { from: "products_search" })} className="relative flex h-8 w-full lg:w-72 items-center rounded-md border border-dashed border-border bg-muted/40 pl-8 pr-3 text-[13px] text-muted-foreground hover:text-foreground"
@@ -517,8 +555,8 @@ const Products = () => {
               </div>
             </div>
             <div className="lg:ml-auto text-[12px] text-muted-foreground tabular-nums whitespace-nowrap">
-              <span className="text-foreground font-medium">{visible.length}</span> products
-              {FREE_BLUR && isFree && catalogueTotal ? <> of {catalogueTotal}</> : null}
+              <span className="text-foreground font-medium">{(listTotal ?? items.length).toLocaleString()}{listTotal == null && hasMore ? "+" : ""}</span> products
+              {FREE_BLUR && isFree && catalogueSize ? <> of {catalogueSize.toLocaleString()}</> : null}
               {totalGmv > 0 && !(FREE_BLUR && visible.some(gmvLocked)) && <> · <span className="text-foreground font-medium">{fmtUsd(totalGmv)}</span> revenue, {win ? windowText(win) : `7 days${visible.some(isEstimated7d) ? " (est.)" : ""}`}</>}
             </div>
           </div>
@@ -552,11 +590,11 @@ const Products = () => {
                       <th className="app-th w-[96px]" />
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className={isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
                     {pageRows.map((p, i) => (
                       <tr key={p.id ?? i} onClick={() => setSelectedProduct(p)}
                         className="group border-b border-border last:border-0 hover:bg-muted/40 cursor-pointer">
-                        <td className="app-td text-center text-muted-foreground tabular-nums">{(currentPage - 1) * ITEMS_PER_PAGE + i + 1}</td>
+                        <td className="app-td text-center text-muted-foreground tabular-nums">{firstRow + i + 1}</td>
                         <td className="app-td max-w-[420px]">
                           <div className="flex items-center gap-3">
                             <Thumb src={p.image_storage_url || p.thumbnail_url} alt={p.product_name} />
@@ -609,23 +647,25 @@ const Products = () => {
                 {pageRows.length === 0 && <Empty>No products found.</Empty>}
               </div>
 
-              {isFree && !planLoading && (FREE_BLUR && catalogueTotal && catalogueTotal > visible.length
-                ? <UpgradeRow text={`You're seeing ${visible.length} of ${catalogueTotal} products. Revenue is shown for the top ${visible.filter(p => !gmvLocked(p)).length}.`} cta={`See all ${catalogueTotal}`} />
+              {isFree && planKnown && (FREE_BLUR && catalogueSize
+                ? <UpgradeRow text={`You're seeing ${items.length} of ${catalogueSize} products. Revenue is shown for the top ${items.filter(p => !gmvLocked(p)).length}.`} cta={`See all ${catalogueSize}`} />
                 : <UpgradeRow text="The Free plan shows the top 10 products. Pro unlocks the full list and search." />)}
 
-              {totalPages > 1 && (
+              {(currentPage > 1 || hasMore) && (
                 <div className="flex items-center justify-between border-t border-border px-4 py-2.5">
                   <span className="text-[12px] text-muted-foreground tabular-nums">
-                    {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, visible.length)} of {visible.length}
+                    {firstRow + 1}–{firstRow + items.length}{listTotal != null ? ` of ${listTotal.toLocaleString()}` : ""}
                   </span>
-                  <div className="flex items-center gap-1">
-                    <button disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} className="app-btn-ghost h-7 w-7 px-0"><ChevronLeft className="h-3.5 w-3.5" /></button>
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
-                      <button key={n} onClick={() => setCurrentPage(n)}
+                  <nav aria-label="Pages" className="flex items-center gap-1">
+                    <button aria-label="Previous page" disabled={currentPage === 1} onClick={() => setCurrentPage(p => Math.max(1, p - 1))} className="app-btn-ghost h-7 w-7 px-0"><ChevronLeft className="h-3.5 w-3.5" /></button>
+                    {pageWindow(currentPage, totalPages, hasMore).map((n, i) => n === "…" ? (
+                      <span key={`gap${i}`} className="px-1 text-[12px] text-muted-foreground">…</span>
+                    ) : (
+                      <button key={n} onClick={() => setCurrentPage(n)} aria-current={n === currentPage ? "page" : undefined}
                         className={`h-7 min-w-7 rounded-md px-2 text-[12px] tabular-nums ${n === currentPage ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted"}`}>{n}</button>
                     ))}
-                    <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)} className="app-btn-ghost h-7 w-7 px-0"><ChevronRight className="h-3.5 w-3.5" /></button>
-                  </div>
+                    <button aria-label="Next page" disabled={!hasMore} onClick={() => setCurrentPage(p => p + 1)} className="app-btn-ghost h-7 w-7 px-0"><ChevronRight className="h-3.5 w-3.5" /></button>
+                  </nav>
                 </div>
               )}
             </>

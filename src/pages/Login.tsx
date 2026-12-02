@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
-import { track, setTrackUser } from "@/lib/track";
+import { track } from "@/lib/track";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,7 +47,6 @@ if (error) {
   return;
 }
 
-setTrackUser(email);
 track("login");
 // Successful login triggers session effect above
 };

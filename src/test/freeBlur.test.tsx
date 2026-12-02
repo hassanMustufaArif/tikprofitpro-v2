@@ -17,8 +17,7 @@ vi.mock("@/hooks/usePlan", () => ({ usePlan: () => ({ plan: "free", isFree: true
 vi.mock("@/lib/api", async (orig) => {
   const real: any = await orig();
   return { ...real, api: {
-    getProducts: async () => ({ plan: "free", products: rows }),
-    getStats: async () => ({ stats: { total_products: 200 } }),
+    getProducts: async () => ({ plan: "free", products: rows, total_available: 200, gmv_visible: 3, free_blur: true }),
     getCredits: async () => ({}),
     getShops: async () => ({ shops: [] }),
     getCreators: async () => ({ creators: [] }),

@@ -1,51 +1,54 @@
-import { useEffect } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import { AuthProvider } from "@/contexts/AuthContext";
-import Layout from "@/components/Layout";
 import Seo from "@/components/Seo";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { supabase } from "@/lib/supabase"; // copy the exact supabase import line from api.ts
-import { usePageTracking, setTrackUser } from "@/lib/track";
-import AdminReview from "./pages/AdminReview";
-import AdminUpload from "./pages/AdminUpload";
-import AdminJourney from "./pages/AdminJourney";
-import Landing from "./pages/Landing";
-import Index from "./pages/Index";
-import Products from "./pages/Products";
-import Suppliers from "./pages/Suppliers";
-import ProfitCalculator from "./pages/ProfitCalculator";
-import Tutorials from "./pages/Tutorials";
-import Demo from "./pages/Demo";
+import { usePageTracking } from "@/lib/track";
 
-import Pricing from "./pages/Pricing";
+// Route-level code splitting: each page (and the app shell) is its own chunk, so landing visitors
+// don't download the dashboard, products or admin pages.
+const Layout = lazy(() => import("@/components/Layout"));
+const AdminReview = lazy(() => import("./pages/AdminReview"));
+const AdminUpload = lazy(() => import("./pages/AdminUpload"));
+const AdminJourney = lazy(() => import("./pages/AdminJourney"));
+const Landing = lazy(() => import("./pages/Landing"));
+const Index = lazy(() => import("./pages/Index"));
+const Products = lazy(() => import("./pages/Products"));
+const Suppliers = lazy(() => import("./pages/Suppliers"));
+const ProfitCalculator = lazy(() => import("./pages/ProfitCalculator"));
+const Tutorials = lazy(() => import("./pages/Tutorials"));
+const Demo = lazy(() => import("./pages/Demo"));
+const Pricing = lazy(() => import("./pages/Pricing"));
+const SettingsPage = lazy(() => import("./pages/Settings"));
+const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Refund = lazy(() => import("./pages/Refund"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
-import SettingsPage from "./pages/Settings";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import Terms from "./pages/Terms";
-import Refund from "./pages/Refund";
-import NotFound from "./pages/NotFound";
+// Lists are cached for a minute and not re-fetched on every tab focus (/creators is slow when cold).
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 60_000, refetchOnWindowFocus: false } },
+});
 
-const queryClient = new QueryClient();
-
-// Runs inside BrowserRouter: tracks page views and tells the tracker who is signed in.
+// Runs inside BrowserRouter: tracks page views (the API reads who is signed in from the token).
 const Tracker = () => {
   usePageTracking();
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setTrackUser(data.session?.user?.email ?? null));
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      setTrackUser(session?.user?.email ?? null);
-    });
-    return () => sub.subscription.unsubscribe();
-  }, []);
   return null;
 };
+
+const PageFallback = () => (
+  <div className="min-h-[50vh] flex items-center justify-center" aria-busy="true">
+    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+  </div>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -56,37 +59,46 @@ const App = () => (
         <AuthProvider>
           <Seo />
           <Tracker />
-          <Routes>
-            {/* Public pages */}
-            <Route path="/" element={<Landing />} />
-            <Route path="/pricing" element={<Pricing />} />
-            
-            <Route path="/suppliers" element={<Suppliers />} />
-            <Route path="/calculator" element={<ProfitCalculator />} />
-            <Route path="/tutorials" element={<Tutorials />} />
-            <Route path="/demo" element={<Demo />} />
-            
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/forgot" element={<ForgotPassword />} />
-            <Route path="/reset" element={<ResetPassword />} />
-            <Route path="/terms" element={<Terms />} />
-            <Route path="/refund" element={<Refund />} />
+          <Suspense fallback={<PageFallback />}>
+            <Routes>
+              {/* Public pages */}
+              <Route path="/" element={<Landing />} />
+              <Route path="/pricing" element={<Pricing />} />
+              <Route path="/suppliers" element={<Suppliers />} />
+              <Route path="/calculator" element={<ProfitCalculator />} />
+              <Route path="/tutorials" element={<Tutorials />} />
+              <Route path="/demo" element={<Demo />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
+              <Route path="/forgot" element={<ForgotPassword />} />
+              <Route path="/reset" element={<ResetPassword />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/refund" element={<Refund />} />
 
-            {/* Dashboard pages - protected + WITH sidebar */}
-            <Route path="/dashboard" element={<ProtectedRoute><Layout><Index /></Layout></ProtectedRoute>} />
-            {/* Products stays public on purpose: signed-out visitors browse the free top 10 (backend-gated) with Log in / Sign up in the sidebar. */}
-            <Route path="/products" element={<Layout><Products /></Layout>} />
-            <Route path="/settings" element={<ProtectedRoute><Layout><SettingsPage /></Layout></ProtectedRoute>} />
-            <Route path="/admin/review" element={<ProtectedRoute><Layout><AdminReview /></Layout></ProtectedRoute>} />
-            <Route path="/admin/upload" element={<ProtectedRoute><Layout><AdminUpload /></Layout></ProtectedRoute>} />
-            <Route path="/admin/journey" element={<ProtectedRoute><Layout><AdminJourney /></Layout></ProtectedRoute>} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+              {/* Dashboard pages - protected + WITH sidebar */}
+              <Route path="/dashboard" element={<ProtectedRoute><AppPage><Index /></AppPage></ProtectedRoute>} />
+              {/* Products stays public on purpose: signed-out visitors browse the free top 10 (backend-gated) with Log in / Sign up in the sidebar. */}
+              <Route path="/products" element={<AppPage><Products /></AppPage>} />
+              <Route path="/settings" element={<ProtectedRoute><AppPage><SettingsPage /></AppPage></ProtectedRoute>} />
+              <Route path="/admin/review" element={<ProtectedRoute><AppPage><AdminReview /></AppPage></ProtectedRoute>} />
+              <Route path="/admin/upload" element={<ProtectedRoute><AppPage><AdminUpload /></AppPage></ProtectedRoute>} />
+              <Route path="/admin/journey" element={<ProtectedRoute><AppPage><AdminJourney /></AppPage></ProtectedRoute>} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
 );
+
+// The sidebar shell renders while the page chunk loads, so navigating between app pages doesn't blank the screen.
+function AppPage({ children }: { children: ReactNode }) {
+  return (
+    <Layout>
+      <Suspense fallback={<PageFallback />}>{children}</Suspense>
+    </Layout>
+  );
+}
 
 export default App;

@@ -66,25 +66,26 @@ const Dashboard = () => {
     queryFn: () => api.getStats(),
   });
 
-  // Wait for the session so the first request isn't sent signed-out (which returns the free top 10).
+  // Wait only for the session (so the request carries the bearer), not for /me: the response says
+  // which plan the server applied. Checkout return invalidates this key when the plan changes.
   const { user, loading: authLoading } = useAuth();
-  const { plan, isLoading: planLoading } = usePlan();
-  // Plan in the key: the Free top 10 must not be reused once this user is Pro (plans audit 2026-11-14).
+  const { plan: mePlan, isLoading: planLoading } = usePlan();
   const { data: productsData, isLoading: productsQueryLoading, error: productsError } = useQuery({
-    queryKey: ["dashboard-products", user?.id ?? "anon", plan],
+    queryKey: ["dashboard-products", user?.id ?? "anon"],
     queryFn: () => api.getProducts(),
-    enabled: !authLoading && !planLoading,
+    enabled: !authLoading,
   });
+  const plan = typeof productsData?.plan === "string" ? productsData.plan : mePlan;
 
   const stats = statsData?.stats ?? {};
   const { checkout, loading: checkoutLoading } = useCheckout();
 
   const statKeys = ["total_products", "hot", "rising", "watch"];
-  const productsLoading = authLoading || planLoading || productsQueryLoading;
+  const productsLoading = authLoading || productsQueryLoading;
 
   const rawProducts = Array.isArray(productsData) ? productsData : productsData?.products ?? [];
   // Show nothing plan-specific until the plan is known, so Pro users never see a Free flash.
-  const isFree = !planLoading && plan === "free";
+  const isFree = (typeof productsData?.plan === "string" || !planLoading) && plan === "free";
   const productLimit = isFree ? 10 : rawProducts.length;
   const products = rawProducts.slice(0, productLimit);
 

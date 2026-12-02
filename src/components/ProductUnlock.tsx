@@ -147,6 +147,8 @@ export const CreatorsSection = ({ productId }: { productId: string }) => {
   if (isLoading) return <div className="flex items-center gap-2 text-[13px] text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading creators…</div>;
   if (error || !data) {
     if (isApiError(error) && error.kind === "upgrade") return null;   // product outside the Free list
+    // Daily reveal quota (paid plans) or the per-IP rate limit: the server's reset time, not "didn't load".
+    if (isApiError(error) && error.kind === "rate_limit") return <p className="text-[13px] text-muted-foreground">{error.message}</p>;
     return <p className="text-[13px] text-muted-foreground">Creators didn't load. Reopen the product to try again.</p>;
   }
   const exact: any[] = data.exact ?? [];

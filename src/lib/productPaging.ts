@@ -1,53 +1,91 @@
-/* Loads the whole product list the API allows for this caller, 100 rows per call. Logic only. */
+/* Server-side paging for the product list. Logic only (no React). */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- product rows are untyped across the app
 type Row = any;
-export const PAGE_SIZE = 100;
-const MAX_ROWS = 5000;
+export const PAGE_SIZE = 25;
 
-const rowsOf = (res: Row): Row[] => (Array.isArray(res) ? res : res?.products ?? []);
+export const rowsOf = (res: Row): Row[] => (Array.isArray(res) ? res : Array.isArray(res?.products) ? res.products : []);
+
+export type ProductPageRequest = { page: number; pageSize?: number; stage?: string; search?: string };
+
+/** Query params for one page of /products (or /search when `search` is set). */
+export function productPageParams({ page, pageSize = PAGE_SIZE, stage, search }: ProductPageRequest): Record<string, string> {
+  const params: Record<string, string> = {
+    limit: String(pageSize),
+    offset: String(Math.max(0, (Math.max(1, page) - 1) * pageSize)),
+  };
+  if (search) params.q = search;
+  // /products filters stages in the DB (trend_phase); /search has no stage filter.
+  else if (stage && stage !== "all") params.trend_phase = stage;
+  return params;
+}
+
+export type ProductPage = {
+  rows: Row[];
+  /** Total rows for this filter, when known (server `total_available`, or exact from a short page). */
+  total: number | null;
+  /** True when another page exists. */
+  hasMore: boolean;
+  plan: string | null;
+  /** Offset this page starts at (rows numbered from offset + 1). */
+  offset: number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  raw: any;
+};
 
 /**
- * Page 0 and /stats in parallel, then exactly the remaining pages at once, then one page at a time
- * if the list grew since /stats. Always resolves to an array.
- * 2026-11-14 bug: when the catalogue was an exact multiple of 100 (200 rows today) the old inline
- * version fell out of its last loop without `return`, so paid users got `undefined` (an error or an
- * empty table) instead of 200 products.
+ * Reads one page. `total_available` comes from the server; an older API without it falls back to the
+ * rows on hand: a short page means we know the exact total, a full page means "at least one more page".
  */
-export async function fetchAllProducts(
-  getPage: (params: Record<string, string>) => Promise<Row>,
-  getStats: () => Promise<Row>,
-): Promise<Row[]> {
-  const page = async (offset: number) => {
-    const res = await getPage({ limit: String(PAGE_SIZE), offset: String(offset) });
-    return { res, batch: rowsOf(res) };
-  };
-  const [first, stats] = await Promise.all([page(0), getStats().catch(() => null)]);
-  const all: Row[] = [...first.batch];
-  if (first.batch.length < PAGE_SIZE || first.res?.plan === "free") return all;
-  const total = Number(stats?.stats?.total_products);
-  let offset = PAGE_SIZE;
-  if (Number.isFinite(total) && total > PAGE_SIZE) {
-    const offsets: number[] = [];
-    for (let o = PAGE_SIZE; o < Math.min(total, MAX_ROWS); o += PAGE_SIZE) offsets.push(o);
-    const pages = await Promise.all(offsets.map(page));
-    for (const p of pages) all.push(...p.batch);
-    offset = PAGE_SIZE + offsets.length * PAGE_SIZE;
-    if (pages.length && pages[pages.length - 1].batch.length < PAGE_SIZE) return all;
+export function readProductPage(res: Row, offset: number, pageSize = PAGE_SIZE): ProductPage {
+  const rows = rowsOf(res);
+  const plan = typeof res?.plan === "string" ? res.plan : null;
+  const serverTotal = Number(res?.total_available);
+  const known = res?.total_available != null && Number.isFinite(serverTotal) && serverTotal >= 0;
+  if (plan === "free") {
+    // Free gets one fixed list (top N). total_available there is the size of the catalogue behind the
+    // cap (shown as "10 of N"), not a pagination total.
+    return { rows, total: rows.length, hasMore: false, plan, offset: 0, raw: res };
   }
-  // Total unknown, or the list grew since /stats: continue one page at a time until a short page.
-  for (; offset < MAX_ROWS; offset += PAGE_SIZE) {
-    const p = await page(offset);
-    all.push(...p.batch);
-    if (p.batch.length < PAGE_SIZE) break;
+  if (known) {
+    const total = Math.max(serverTotal, offset + rows.length);
+    return { rows, total, hasMore: offset + rows.length < total, plan, offset, raw: res };
   }
-  return all;
+  if (rows.length < pageSize) return { rows, total: offset + rows.length, hasMore: false, plan, offset, raw: res };
+  return { rows, total: null, hasMore: true, plan, offset, raw: res };
+}
+
+/** "of N" for Free: the catalogue size behind the cap, only when it is bigger than what is shown. */
+export function catalogueTotal(res: Row, shown: number): number | null {
+  const n = Number(res?.total_available);
+  return Number.isFinite(n) && n > shown ? n : null;
+}
+
+/**
+ * Windowed page list: 1 … n-1 n n+1 … N. With an unknown total (older API), pages up to current+1.
+ * Returns numbers and "…" gaps.
+ */
+export function pageWindow(current: number, totalPages: number | null, hasMore = false, radius = 1): (number | "…")[] {
+  const last = totalPages ?? (hasMore ? current + 1 : current);
+  const pages = new Set<number>([1, last]);
+  for (let p = current - radius; p <= current + radius; p++) if (p >= 1 && p <= last) pages.add(p);
+  const sorted = [...pages].sort((a, b) => a - b);
+  const out: (number | "…")[] = [];
+  sorted.forEach((p, i) => {
+    if (i > 0) {
+      const gap = p - sorted[i - 1];
+      if (gap === 2) out.push(sorted[i - 1] + 1);
+      else if (gap > 2) out.push("…");
+    }
+    out.push(p);
+  });
+  return out;
 }
 
 const shopKey = (s: unknown) => (s ?? "").toString().split(/\s+/).filter(Boolean).join(" ").toLowerCase();
 
 /**
- * A shop's footprint in the loaded product list (same matching as the API's /shops/catalogue:
+ * A shop's footprint in a list of product rows (same matching as the API's shop filter:
  * shop name, case- and space-insensitive). revenueOf decides which revenue figure is summed so the
  * share uses the same numbers as the table. Null when the shop has no product in the list.
  */

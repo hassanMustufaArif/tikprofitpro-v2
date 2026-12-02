@@ -44,10 +44,11 @@ describe("sales window", () => {
 });
 
 describe("api", () => {
-  it("search asks for 100 rows (server default is 20)", async () => {
+  it("search asks for one page explicitly (server default is 20)", async () => {
     const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ products: [] }), { status: 200 }));
-    await api.searchProducts("lip gloss");
-    expect(String(f.mock.calls[0][0])).toContain("limit=100");
+    await api.searchProducts("lip gloss", 25, 50);
+    expect(String(f.mock.calls[0][0])).toContain("limit=25");
+    expect(String(f.mock.calls[0][0])).toContain("offset=50");
     expect(String(f.mock.calls[0][0])).toContain("q=lip+gloss");
   });
   it("502/503 show the server's actionable text; 500 stays generic", async () => {
