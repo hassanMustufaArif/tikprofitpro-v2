@@ -39,6 +39,8 @@ describe("server pagination", () => {
     expect(catalogueTotal(res, 10)).toBe(200);
     expect(catalogueTotal({ total_available: 10 }, 10)).toBeNull();
     expect(catalogueTotal({}, 10)).toBeNull();
+    // current API: total_available capped at the Free limit, catalogue size in catalogue_total
+    expect(catalogueTotal({ total_available: 10, catalogue_total: 200 }, 10)).toBe(200);
   });
 
   it("windows the page buttons", () => {

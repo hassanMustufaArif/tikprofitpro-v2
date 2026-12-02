@@ -55,10 +55,17 @@ export function readProductPage(res: Row, offset: number, pageSize = PAGE_SIZE):
   return { rows, total: null, hasMore: true, plan, offset, raw: res };
 }
 
-/** "of N" for Free: the catalogue size behind the cap, only when it is bigger than what is shown. */
+/**
+ * "of N" for Free: the catalogue size behind the cap, only when it is bigger than what is shown.
+ * The current API sends it as `catalogue_total` (its Free `total_available` is capped at the Free limit);
+ * the previous API sent the catalogue size in `total_available`.
+ */
 export function catalogueTotal(res: Row, shown: number): number | null {
-  const n = Number(res?.total_available);
-  return Number.isFinite(n) && n > shown ? n : null;
+  for (const v of [res?.catalogue_total, res?.total_available]) {
+    const n = Number(v);
+    if (v != null && Number.isFinite(n) && n > shown) return n;
+  }
+  return null;
 }
 
 /**

@@ -37,7 +37,7 @@ afterEach(() => cleanup());
 describe("Free blur", () => {
   it("shows revenue on the top 3; locked rows show the bucket and score band, never invented numbers", async () => {
     response = {
-      plan: "free", products: rows, total_available: 200,
+      plan: "free", products: rows, total_available: 10, catalogue_total: 200,
       features: { free_blur: true, creators_v2: true }, limits: { free_limit: 10, gmv_visible: 3 },
       offers: { unlock: null, pro_price_label: "$49/mo" },
     };
