@@ -170,8 +170,9 @@ export const api = {
   getProducts: (params?: Record<string, string>) =>
     apiFetch(`/products?${new URLSearchParams(params)}`),
   // /search defaults to 20 rows server-side; ask for the max so paid search isn't silently cut at 20.
-  searchProducts: (query: string, limit = 25, offset = 0) =>
-    apiFetch(`/search?${new URLSearchParams({ q: query, limit: String(limit), offset: String(offset) })}`),
+  // `extra` carries sort / dir / launched_within (see productPaging.sortParams).
+  searchProducts: (query: string, limit = 25, offset = 0, extra: Record<string, string> = {}) =>
+    apiFetch(`/search?${new URLSearchParams({ q: query, limit: String(limit), offset: String(offset), ...extra })}`),
   getSuppliers: (product_id: string, platform: string) =>
     apiFetch(`/products/${product_id}/suppliers/${platform}`),
   getCredits: () => apiFetch("/credits"),

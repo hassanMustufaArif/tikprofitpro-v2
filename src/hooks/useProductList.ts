@@ -5,10 +5,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePlan } from "@/hooks/usePlan";
 import { useServerConfig } from "@/hooks/useServerConfig";
 import {
-  productPageParams, readProductPage, catalogueTotal, PAGE_SIZE,
+  productPageParams, readProductPage, catalogueTotal, sortParams, PAGE_SIZE, SORT_PARAM, type SortDir,
 } from "@/lib/productPaging";
-import { displayPrice, normalizeStage, stagesPresent, STAGE_ORDER } from "@/lib/productFormat";
-import { isNewProduct, scoreSortValue } from "@/lib/productRow";
+import { normalizeStage, stagesPresent, STAGE_ORDER } from "@/lib/productFormat";
 import type { SortKey } from "@/components/products/ui";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- product rows are untyped across the app */
@@ -24,8 +23,10 @@ export const ADDED = [
 
 /**
  * The product list: one server page per request, plus the plan, features and limits the server applied.
- * Search and stage go to the server (q / trend_phase). "Launched" and column sorting have no server
- * parameter yet, so they apply to the rows on screen (the whole list for Free, the current page for paid).
+ * Search, stage, sort and "Launched" go to the server (q / trend_phase / sort+dir / launched_within), so they
+ * apply to the whole catalogue, not just the rows on screen. Free: the server sorts and filters inside its
+ * fixed top N and ignores a revenue sort, so Free never asks for one. An older API ignores sort / dir /
+ * launched_within and returns its default order.
  */
 export function useProductList() {
   const { user, loading: authLoading } = useAuth();
@@ -34,10 +35,10 @@ export function useProductList() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [added, setAdded] = useState<string>("all");
+  const [added, setAddedState] = useState<string>("all");
   const [stage, setStage] = useState<string>("all");
   const [sort, setSort] = useState<SortKey>("virality");
-  const [dir, setDir] = useState<"desc" | "asc">("desc");
+  const [dir, setDir] = useState<SortDir>("desc");
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 300);
@@ -51,27 +52,40 @@ export function useProductList() {
   const isFree = plan === "free";
   const planKnown = listPlan !== null || !planLoading;
 
-  // Free search and filters are ignored by the server (it returns the same top N), so Free sends neither;
-  // stage / launched / sort are applied to those rows on the client instead.
+  // Free search and stage are ignored by the server (it returns the same top N), so Free sends neither and
+  // the stage is applied to those rows on the client. Sort and "Launched" are applied by the server for
+  // every plan (Free: inside its top N), except a revenue sort, which Free never sends.
   const activeSearch = isFree ? "" : debouncedSearch.trim().length >= 2 ? debouncedSearch.trim() : "";
   const serverStage = isFree ? "all" : stage;
+  const serverSort = isFree && sort === "gmv" ? null : SORT_PARAM[sort];
+  const launchedWithin = ADDED.find(f => f.id === added)?.days ?? null;
 
   // Search and stage change the server's list: back to page 1.
   useEffect(() => { setPage(1); }, [debouncedSearch, stage]);
+  // Sort and "Launched" reset the page in the same update, so the old page number is never fetched
+  // with the new order.
+  const setAdded = (id: string) => { setAddedState(id); setPage(1); };
+  const onSort = (k: SortKey) => {
+    if (k === sort) setDir(d => (d === "desc" ? "asc" : "desc"));
+    else { setSort(k); setDir("desc"); }
+    setPage(1);
+  };
+  const toggleDir = () => { setDir(d => (d === "desc" ? "asc" : "desc")); setPage(1); };
 
   // Fires as soon as the session is known (signed out: anon), without waiting for /me.
   const query = useQuery({
-    queryKey: ["products-list", user?.id ?? "anon", activeSearch, serverStage, page],
+    queryKey: ["products-list", user?.id ?? "anon", activeSearch, serverStage, serverSort, dir, launchedWithin, page],
     enabled: !authLoading,
     placeholderData: keepPreviousData,
     staleTime: 5 * 60_000,
     refetchOnWindowFocus: false,
     retry: (count, err) => count < 1 && !(isApiError(err) && ["auth", "upgrade", "forbidden", "rate_limit"].includes(err.kind)),
     queryFn: async () => {
-      const params = productPageParams({ page, stage: serverStage, search: activeSearch });
+      const sorting = { sort: serverSort, dir, launchedWithin };
+      const params = productPageParams({ page, stage: serverStage, search: activeSearch, ...sorting });
       const offset = Number(params.offset);
       const res = activeSearch
-        ? await api.searchProducts(activeSearch, PAGE_SIZE, offset)
+        ? await api.searchProducts(activeSearch, PAGE_SIZE, offset, sortParams(sorting))
         : await api.getProducts(params);
       return readProductPage(res, offset);
     },
@@ -82,29 +96,11 @@ export function useProductList() {
 
   const items: any[] = useMemo(() => data?.rows ?? [], [data]);
 
-  const onSort = (k: SortKey) => {
-    if (k === sort) setDir(d => (d === "desc" ? "asc" : "desc"));
-    else { setSort(k); setDir(k === "price" ? "asc" : "desc"); }
-  };
-
-  const rows = useMemo(() => {
-    const days = ADDED.find(f => f.id === added)?.days ?? null;
-    let r = days !== null ? items.filter(p => isNewProduct(p, days)) : items;
-    // Paid pages are already stage-filtered by the server (which also splits v1 "watch" rows).
-    if (isFree && stage !== "all") r = r.filter(p => normalizeStage(p.trend_phase) === stage);
-    const val = (p: any): number => {
-      switch (sort) {
-        case "gmv": return Number(p.gmv_7d) || 0;
-        case "units": return Number(p.units_sold_7d) || 0;
-        case "views": return Number(p.video_views) || 0;
-        case "creators": return Number(p.creator_count) || 0;
-        case "price": return displayPrice(p) ?? 0;
-        case "newest": return new Date(p.created_at || p.first_seen_at || 0).getTime();
-        default: return scoreSortValue(p);
-      }
-    };
-    return [...r].sort((a, b) => (dir === "desc" ? val(b) - val(a) : val(a) - val(b)));
-  }, [items, added, stage, sort, dir, isFree]);
+  // Rows in server order. Paid pages are already stage-filtered by the server (which also splits v1
+  // "watch" rows); Free gets its whole top N, so its stage chip filters here.
+  const rows = useMemo(
+    () => (isFree && stage !== "all" ? items.filter(p => normalizeStage(p.trend_phase) === stage) : items),
+    [items, stage, isFree]);
 
   // Stage chips: every stage seen so far (a server-filtered page only holds one stage).
   const [seenStages, setSeenStages] = useState<string[]>([]);
@@ -117,7 +113,7 @@ export function useProductList() {
   const total: number | null = data?.total ?? null;
   return {
     // filters
-    search, setSearch, added, setAdded, stage, setStage, sort, dir, onSort, stageOptions,
+    search, setSearch, added, setAdded, stage, setStage, sort, dir, onSort, toggleDir, stageOptions,
     // paging
     page, setPage, total, hasMore: !!data?.hasMore, firstRow: data?.offset ?? 0,
     totalPages: total != null ? Math.max(1, Math.ceil(total / PAGE_SIZE)) : null,

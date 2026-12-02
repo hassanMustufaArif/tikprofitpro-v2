@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Loader2, Lock, ChevronDown } from "lucide-react";
+import { Loader2, Lock, ChevronDown, ArrowDown, ArrowUp } from "lucide-react";
 import { track } from "@/lib/track";
 import { isApiError } from "@/lib/api";
 import { fmtNum, fmtUsd, leafCategory } from "@/lib/format";
@@ -8,7 +8,16 @@ import { STAGE, gmvLocked, isNewProduct, rowFigures } from "@/lib/productRow";
 import { ADDED, type ProductList } from "@/hooks/useProductList";
 import {
   Delta, Empty, Est, LockedValue, Pager, Price, Score, SearchBox, SortTh, StagePill, Thumb, UpgradeRow,
+  type SortKey,
 } from "./ui";
+
+/** Sorts the server applies to the whole list. Free never sorts by revenue (it is locked). */
+const SORTS: { k: SortKey; label: string; paidOnly?: boolean }[] = [
+  { k: "virality", label: "Score" },
+  { k: "gmv", label: "Revenue", paidOnly: true },
+  { k: "growth", label: "Growth" },
+  { k: "launched", label: "Launch date" },
+];
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- product rows are untyped across the app */
 
@@ -39,13 +48,28 @@ export default function ProductsTab({ list, onOpen, onSuppliers }: {
           <SearchBox value={list.search} onChange={list.setSearch} placeholder="Search product names" className="lg:w-72" />
         )}
         <div className="flex flex-wrap items-center gap-2">
-          <label className="app-chip relative pr-7" title={isFree ? undefined : "Applies to the products on this page"}>
+          <label className="app-chip relative pr-7" title="TikTok Shop launch date; products without one are left out">
             <span className="text-muted-foreground">Launched</span>
             <select value={list.added} onChange={e => list.setAdded(e.target.value)} className="appearance-none bg-transparent outline-none cursor-pointer">
               {ADDED.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}
             </select>
             <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-muted-foreground" />
           </label>
+          <div className="app-chip gap-1">
+            <label className="relative inline-flex items-center gap-1 pr-5">
+              <span className="text-muted-foreground">Sort</span>
+              <select aria-label="Sort by" value={list.sort} onChange={e => list.onSort(e.target.value as SortKey)}
+                className="appearance-none bg-transparent outline-none cursor-pointer">
+                {SORTS.filter(o => !(o.paidOnly && isFree)).map(o => <option key={o.k} value={o.k}>{o.label}</option>)}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-0 h-3.5 w-3.5 text-muted-foreground" />
+            </label>
+            <button type="button" aria-label={list.dir === "desc" ? "Sorted high to low" : "Sorted low to high"}
+              title={list.dir === "desc" ? "High to low (click to reverse)" : "Low to high (click to reverse)"}
+              onClick={list.toggleDir} className="text-muted-foreground hover:text-foreground">
+              {list.dir === "desc" ? <ArrowDown className="h-3.5 w-3.5" /> : <ArrowUp className="h-3.5 w-3.5" />}
+            </button>
+          </div>
           <div className="inline-flex h-8 items-center rounded-md border border-border p-0.5">
             {list.stageOptions.map(s => (
               <button key={s} onClick={() => list.setStage(s)}
@@ -82,11 +106,14 @@ export default function ProductsTab({ list, onOpen, onSuppliers }: {
                 <tr>
                   <th className="app-th w-10 text-center">#</th>
                   <th className="app-th">Product</th>
-                  <SortTh k="price" label="Price" sort={list.sort} dir={list.dir} onSort={list.onSort} />
-                  <SortTh k="gmv" label={`Revenue ${winShort}`} sort={list.sort} dir={list.dir} onSort={list.onSort} />
-                  <SortTh k="units" label={`Units ${winShort}`} sort={list.sort} dir={list.dir} onSort={list.onSort} />
-                  <SortTh k="views" label="Video views" sort={list.sort} dir={list.dir} onSort={list.onSort} className="hidden xl:table-cell" />
-                  <SortTh k="creators" label="Creators" sort={list.sort} dir={list.dir} onSort={list.onSort} className="hidden lg:table-cell" />
+                  {/* Price, units, views and creators have no server sort: plain headers. */}
+                  <th className="app-th app-num">Price</th>
+                  {isFree
+                    ? <th className="app-th app-num">{`Revenue ${winShort}`}</th>
+                    : <SortTh k="gmv" label={`Revenue ${winShort}`} sort={list.sort} dir={list.dir} onSort={list.onSort} />}
+                  <th className="app-th app-num">{`Units ${winShort}`}</th>
+                  <th className="app-th app-num hidden xl:table-cell">Video views</th>
+                  <th className="app-th app-num hidden lg:table-cell">Creators</th>
                   <SortTh k="virality" label="Score" sort={list.sort} dir={list.dir} onSort={list.onSort} />
                   <th className="app-th">Stage</th>
                   <th className="app-th w-[96px]" />

@@ -105,7 +105,8 @@ export const Thumb = ({ src: rawSrc, alt, size = 40 }: { src?: string; alt: stri
   );
 };
 
-export type SortKey = "virality" | "gmv" | "units" | "views" | "creators" | "price" | "newest";
+/** Product list sorts the server can apply (GET /products ?sort=): see SORT_PARAM in lib/productPaging. */
+export type SortKey = "virality" | "gmv" | "growth" | "launched";
 
 export const SortTh = ({ k, label, sort, dir, onSort, className = "" }: {
   k: SortKey; label: string; sort: SortKey; dir: "desc" | "asc"; onSort: (k: SortKey) => void; className?: string;

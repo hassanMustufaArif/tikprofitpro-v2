@@ -6,10 +6,39 @@ export const PAGE_SIZE = 25;
 
 export const rowsOf = (res: Row): Row[] => (Array.isArray(res) ? res : Array.isArray(res?.products) ? res.products : []);
 
-export type ProductPageRequest = { page: number; pageSize?: number; stage?: string; search?: string };
+/** The server's sort keys (GET /products and /search ?sort=). */
+export type ServerSort = "virality_score" | "gmv_7d" | "growth" | "launch_date";
+export type SortDir = "asc" | "desc";
+
+/** UI sort -> server sort. Price / units / views / creators have no server sort, so they are not sortable. */
+export const SORT_PARAM = {
+  virality: "virality_score",
+  gmv: "gmv_7d",
+  growth: "growth",
+  launched: "launch_date",
+} as const satisfies Record<string, ServerSort>;
+
+export type ProductPageRequest = {
+  page: number; pageSize?: number; stage?: string; search?: string;
+  /** Omitted (or virality_score desc) = the server's default order, which also breaks score ties by revenue. */
+  sort?: ServerSort | null; dir?: SortDir;
+  /** Only products launched in the last N days (server: launched_within). */
+  launchedWithin?: number | null;
+};
+
+/** The sort / launch params alone (shared by /products and /search). Older APIs ignore them. */
+export function sortParams({ sort, dir = "desc", launchedWithin }: Pick<ProductPageRequest, "sort" | "dir" | "launchedWithin">): Record<string, string> {
+  const params: Record<string, string> = {};
+  if (sort && !(sort === "virality_score" && dir === "desc")) {
+    params.sort = sort;
+    params.dir = dir;
+  }
+  if (launchedWithin && launchedWithin > 0) params.launched_within = String(Math.floor(launchedWithin));
+  return params;
+}
 
 /** Query params for one page of /products (or /search when `search` is set). */
-export function productPageParams({ page, pageSize = PAGE_SIZE, stage, search }: ProductPageRequest): Record<string, string> {
+export function productPageParams({ page, pageSize = PAGE_SIZE, stage, search, sort, dir, launchedWithin }: ProductPageRequest): Record<string, string> {
   const params: Record<string, string> = {
     limit: String(pageSize),
     offset: String(Math.max(0, (Math.max(1, page) - 1) * pageSize)),
@@ -17,7 +46,7 @@ export function productPageParams({ page, pageSize = PAGE_SIZE, stage, search }:
   if (search) params.q = search;
   // /products filters stages in the DB (trend_phase); /search has no stage filter.
   else if (stage && stage !== "all") params.trend_phase = stage;
-  return params;
+  return { ...params, ...sortParams({ sort, dir, launchedWithin }) };
 }
 
 export type ProductPage = {
