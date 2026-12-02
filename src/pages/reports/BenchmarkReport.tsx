@@ -147,7 +147,7 @@ export default function BenchmarkReport() {
       <Section id="method" title="Methodology and limitations"
         bluf={`The sample is ${P.rows} top-selling TikTok Shop US products from a TikProfitPro product database snapshot with a 30-day sales window (${DATA_WINDOW}). Figures are medians and quartiles per category; categories under ${MIN_SAMPLE} products are left out.`}>
         <ul className="list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-[#2A2C30]">
-          <li>Sample: the top-selling products per category at the time of the snapshot ({P.inputs.length} category pulls, {P.rows} unique products after de-duplication by TikTok product ID). Top sellers are not typical listings, so medians here are higher than for TikTok Shop as a whole.</li>
+          <li>Sample: the top-selling products per category at the time of the snapshot ({P.inputs.length} category pulls, {P.rows} unique products after de-duplication by TikTok product ID), keeping only products with at least {fmtMoney(BENCHMARKS.min_revenue_30d, 0)} in sales in the 30-day window ({P.inputs.reduce((a, i) => a + (i.below_min_revenue ?? 0), 0)} lower-revenue rows were excluded). Top sellers are not typical listings, so medians here are higher than for TikTok Shop as a whole.</li>
           <li>Date range: {DATA_WINDOW}. Prices, commissions and channel mix change over time; the report will be refreshed with newer snapshots.</li>
           <li>Price: the product's average selling price in the window. Commission: the open affiliate commission listed for the product; products with none listed are excluded from commission medians.</li>
           <li>Channel shares: summed revenue per channel divided by summed revenue for the category.</li>

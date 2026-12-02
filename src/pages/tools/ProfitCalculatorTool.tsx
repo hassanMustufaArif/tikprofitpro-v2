@@ -222,7 +222,7 @@ export default function ProfitCalculatorTool() {
 
       <FaqBlock faqs={faqs} />
       <SourceList ids={["referralFees", "referralFeeUpdate2024", "affiliateCommission"]}
-        extra={<li>Category figures: TikProfitPro product database snapshot, {BENCHMARKS.products.rows} top-selling TikTok Shop US products, sales window {DATA_WINDOW}; medians and quartiles computed by scripts/build-benchmarks.py. Categories need at least {MIN_SAMPLE} products.</li>} />
+        extra={<li>Category figures: TikProfitPro product database snapshot, {BENCHMARKS.products.rows} top-selling TikTok Shop US products, sales window {DATA_WINDOW}; medians and quartiles computed by scripts/build-benchmarks.py. Products need at least $10,000 in 30-day sales; categories need at least {MIN_SAMPLE} products.</li>} />
       <HubLinks current={PROFIT_TOOL_PATH} />
     </ToolLayout>
   );

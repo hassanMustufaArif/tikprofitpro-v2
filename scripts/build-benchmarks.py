@@ -17,6 +17,7 @@ INPUTS (not committed: they are raw third-party exports and stay out of the publ
      followers and promoVideos[] (views, likes) for the videos promoting a TikTok Shop product.
 
 METHOD
+  - Only products with at least MIN_REVENUE ($10,000) revenue in the 30-day window are kept.
   - A category gets a page only when it has at least MIN_N products. Level-2 categories are kept
     when they also make up less than 80% of their level-1 parent (otherwise they duplicate it).
   - Medians and quartiles (25th/75th percentile, linear interpolation). Commission medians use only
@@ -29,6 +30,10 @@ import argparse, csv, glob, json, os, re, statistics, sys
 from datetime import datetime, timezone
 
 MIN_N = 15
+# Sample = top sellers: products with at least this much revenue in the 30-day window. The category
+# exports are top-by-revenue lists (min ~$10.7K) except one slice of $340-$1,000 products, which would
+# otherwise be mislabelled as "top-selling" and drag its category's medians down.
+MIN_REVENUE = 10_000
 CHILD_MAX_SHARE = 0.8
 TIERS = [("Nano (under 10K)", 0, 10_000), ("Micro (10K-100K)", 10_000, 100_000),
          ("Mid-tier (100K-500K)", 100_000, 500_000), ("Macro (500K-1M)", 500_000, 1_000_000),
@@ -90,7 +95,11 @@ def load_kalodata(folder):
         with open(f, encoding="cp1252", errors="replace", newline="") as fh:
             data = list(csv.DictReader(fh))
         kept = 0
+        below = 0
         for x in data:
+            if (num(x.get("Revenue($)")) or 0) < MIN_REVENUE:
+                below += 1
+                continue
             key = pid(x)
             if key in seen:
                 continue
@@ -98,7 +107,7 @@ def load_kalodata(folder):
             rows.append(x)
             kept += 1
         # File names stay out of the published JSON; only counts and windows are kept.
-        inputs.append({"rows": len(data), "kept_after_dedupe": kept,
+        inputs.append({"rows": len(data), "kept_after_dedupe": kept, "below_min_revenue": below,
                        "date_ranges": sorted({x.get("Date Range", "") for x in data})})
     return rows, inputs
 
@@ -225,6 +234,7 @@ def main():
         "generated_by": "scripts/build-benchmarks.py",
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "min_sample": MIN_N,
+        "min_revenue_30d": MIN_REVENUE,
         "products": {
             # Public label (owner decision pending, see changelog): third-party exports imported into
             # the TikProfitPro product database. Only category-level aggregates are published.
