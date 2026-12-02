@@ -41,7 +41,6 @@ export function useSupplierSearch(product: any | null, opts: { isFree: boolean; 
     if ("results" in out) {
       // Server order is the ranking (search relevance); re-sort only when the server sent match scores. Duplicates removed.
       setResults(rankSuppliers(out.results).slice(0, 3));
-      qc.invalidateQueries({ queryKey: ["user-credits-nav"] });
       qc.invalidateQueries({ queryKey: ["credits"] });
     } else {
       setError(out.error);

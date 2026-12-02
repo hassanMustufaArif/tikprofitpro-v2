@@ -19,7 +19,7 @@ export function useCheckoutReturn(): CheckoutReturnState {
     clearCheckoutWatch();
     // Plan-dependent data fetched while still Free: credits (5 -> 50), the top-10 lists, the shops and
     // creators tabs (keyed by plan, but refreshed here too) and the drawer locks.
-    for (const key of ["credits", "user-credits-nav", "products-list", "dashboard-products", "shops", "creators",
+    for (const key of ["credits", "products-list", "dashboard-products", "shops", "creators",
       "product-creators", "suppliers-teaser"]) {
       qc.invalidateQueries({ queryKey: [key] });
     }

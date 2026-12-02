@@ -172,8 +172,6 @@ export const api = {
   // /search defaults to 20 rows server-side; ask for the max so paid search isn't silently cut at 20.
   searchProducts: (query: string, limit = 25, offset = 0) =>
     apiFetch(`/search?${new URLSearchParams({ q: query, limit: String(limit), offset: String(offset) })}`),
-  calcProfit: (data: object) =>
-    apiFetch("/calculate-profit", { method: "POST", body: JSON.stringify(data) }),
   getSuppliers: (product_id: string, platform: string) =>
     apiFetch(`/products/${product_id}/suppliers/${platform}`),
   getCredits: () => apiFetch("/credits"),
@@ -183,9 +181,6 @@ export const api = {
     apiFetch("/generate-listing", { method: "POST", body: JSON.stringify(data) }),
   getShops: (params?: Record<string, string>) =>
     apiFetch(`/shops?${new URLSearchParams(params)}`),
-  // Shops behind the current product list: product count, revenue share, growth, top products.
-  getCatalogueShops: (params?: Record<string, string>) =>
-    apiFetch(`/shops/catalogue?${new URLSearchParams(params)}`),
   getCreators: (params?: Record<string, string>) =>
     apiFetch(`/creators?${new URLSearchParams(params)}`),
   // Admin: supplier review queue
