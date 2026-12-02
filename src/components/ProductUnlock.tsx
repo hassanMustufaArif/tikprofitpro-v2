@@ -1,48 +1,28 @@
 /**
  * Free-plan locks for the product drawer (Creators v2 + Free blur).
  * "Show the signal, lock the answer": counts, ranges and masked values are real (sent by the API);
- * everything behind a blur is a FAKE placeholder, because the server never sends the locked value.
+ * a locked value the server never sends is shown as a skeleton bar, not a made-up figure.
  */
+/* eslint-disable @typescript-eslint/no-explicit-any -- API responses are untyped across the app */
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Lock, Loader2, Users, Factory, ArrowUpRight, Mail } from "lucide-react";
 import { api, isApiError } from "@/lib/api";
 import { safeUrl } from "@/lib/safeUrl";
-
-/* ─────────────── placeholders ─────────────── */
-
-// Deterministic fake text per row so the blur doesn't flicker; never derived from real data.
-const FAKES = ["$48.2K", "$12.9K", "$7.4K", "$103K", "$26.1K", "$9.8K", "$61.5K", "$3.3K"];
-export const fakeFor = (seed: string | number, list: string[] = FAKES) => {
-  const s = String(seed);
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return list[h % list.length];
-};
-
-export const BlurredValue = ({ seed, fake, hint, to = "/pricing" }: { seed?: string | number; fake?: string; hint?: string; to?: string }) => (
-  <Link to={to} onClick={e => e.stopPropagation()} title={hint ?? "Locked on the Free plan. Upgrade to see the exact number."}
-    className="inline-flex items-center gap-1 align-middle text-foreground/80 hover:text-foreground">
-    <span aria-hidden className="select-none blur-[5px] tabular-nums">{fake ?? fakeFor(seed ?? "x")}</span>
-    <Lock className="h-3 w-3 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-    <span className="sr-only">Locked</span>
-  </Link>
-);
-
-const fmtCount = (n: any) => {
-  const v = Number(n);
-  if (!Number.isFinite(v) || v <= 0) return "—";
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
-  if (v >= 1_000) return `${Math.round(v / 1_000)}K`;
-  return String(Math.round(v));
-};
+import { fmtCount } from "@/lib/format";
+import { useServerConfig } from "@/hooks/useServerConfig";
+import { LockedValue, SkeletonBar } from "@/components/products/ui";
 
 /* ─────────────── unlock / upgrade actions ─────────────── */
 
 type Offer = { available: boolean; price_label: string; pack_size: number; label: string } | null | undefined;
 
 export const UnlockActions = ({ productId, offer, spare = 0, proLine }: { productId: string; offer: Offer; spare?: number; proLine?: string }) => {
+  const { offers } = useServerConfig();
+  const proPrice = offers.pro_price_label;
+  // The per-product offer carries its own label; the global offer price is the fallback.
+  const offerLabel = offer?.label || (offers.unlock?.price_label ? `Unlock this product for ${offers.unlock.price_label}` : "Unlock this product");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const qc = useQueryClient();
@@ -75,14 +55,14 @@ export const UnlockActions = ({ productId, offer, spare = 0, proLine }: { produc
           </button>
         ) : offer?.available ? (
           <button onClick={buy} disabled={busy} className="app-btn h-9 flex-1">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-3.5 w-3.5" />} {offer.label}
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-3.5 w-3.5" />} {offerLabel}
           </button>
         ) : null}
         <Link to="/pricing" className="app-btn-ghost h-9 flex-1">
-          {offer?.available || spare > 0 ? "or go Pro for unlimited" : "Upgrade to Pro · $39/mo"}
+          {offer?.available || spare > 0 ? "or go Pro for unlimited" : `Upgrade to Pro · ${proPrice}`}
         </Link>
       </div>
-      <p className="text-[11px] text-muted-foreground">{proLine ?? "Pro $39/mo · cancel anytime"}</p>
+      <p className="text-[11px] text-muted-foreground">{proLine ?? `Pro ${proPrice} · cancel anytime`}</p>
       {err && <p className="text-[12px] text-destructive">{err}</p>}
     </div>
   );
@@ -92,18 +72,18 @@ export const UnlockActions = ({ productId, offer, spare = 0, proLine }: { produc
 
 const CreatorRow = ({ c, i }: { c: any; i: number }) => {
   const locked = !!c.locked;
-  const hidden = locked && !c.handle;          // rows 3+ for Free: nothing but "has email"
+  const hidden = locked && !c.handle;          // Free rows after the partial teaser rows: nothing but "has email"
   return (
     <tr className="border-b border-border last:border-0">
       <td className="app-td">
-        {hidden ? <span aria-hidden className="select-none blur-[5px]">{fakeFor(i, ["@sarah.finds", "@cozycorner", "@dealsbyjen", "@momofthree"])}</span>
+        {hidden ? <span className="inline-flex items-center gap-1" title="Locked on the Free plan"><SkeletonBar w={72} /><Lock className="h-3 w-3 text-muted-foreground" strokeWidth={1.75} /><span className="sr-only">Locked</span></span>
           : locked ? <span className="font-medium text-foreground">@{c.handle}</span>
           : safeUrl(c.profile_url) ? <a href={safeUrl(c.profile_url)} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline-offset-2 hover:underline">@{c.handle}</a>
           : <span className="font-medium text-foreground">@{c.handle}</span>}
         {c.match === "similar" && c.niche && !locked && <div className="text-[11px] text-muted-foreground">{c.niche}</div>}
       </td>
-      <td className="app-td app-num">{hidden ? <span aria-hidden className="select-none blur-[5px]">{fakeFor(i + 7, ["120K", "48K", "9.1K", "310K"])}</span> : `${locked ? "~" : ""}${fmtCount(c.followers)}`}</td>
-      <td className="app-td app-num">{hidden ? <span aria-hidden className="select-none blur-[5px]">{fakeFor(i + 3, ["1.2M", "480K", "2.9M", "75K"])}</span> : fmtCount(c.best_video_views ?? c.promo_views)}
+      <td className="app-td app-num">{hidden ? <SkeletonBar w={32} /> : `${locked && c.followers != null ? "~" : ""}${fmtCount(c.followers)}`}</td>
+      <td className="app-td app-num">{hidden ? <SkeletonBar w={32} /> : fmtCount(c.best_video_views ?? c.promo_views)}
         {!locked && safeUrl(c.best_video_url) && (
           <a href={safeUrl(c.best_video_url)} target="_blank" rel="noopener noreferrer" aria-label="Open best video" className="ml-1 inline-flex align-middle text-muted-foreground hover:text-foreground"><ArrowUpRight className="h-3 w-3" /></a>
         )}
@@ -114,7 +94,7 @@ const CreatorRow = ({ c, i }: { c: any; i: number }) => {
         ) : c.email_masked ? (
           <Link to="/pricing" className="inline-flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground"><Mail className="h-3 w-3" />{c.email_masked}<Lock className="h-3 w-3" /></Link>
         ) : c.has_email ? (
-          <span className="inline-flex items-center gap-1 text-[12px] text-muted-foreground"><Mail className="h-3 w-3" /><span aria-hidden className="select-none blur-[4px]">name@gmail.com</span><Lock className="h-3 w-3" /></span>
+          <span className="inline-flex items-center gap-1 text-[12px] text-muted-foreground" title="Has an email, locked on the Free plan"><Mail className="h-3 w-3" /><SkeletonBar w={64} /><Lock className="h-3 w-3" /></span>
         ) : <span className="text-[12px] text-muted-foreground">—</span>}
       </td>
     </tr>
@@ -138,6 +118,7 @@ const CreatorTable = ({ rows }: { rows: any[] }) => (
 );
 
 export const CreatorsSection = ({ productId }: { productId: string }) => {
+  const proPrice = useServerConfig().offers.pro_price_label;
   const { data, isLoading, error } = useQuery({
     queryKey: ["product-creators", productId],
     queryFn: () => api.getProductCreators(productId),
@@ -178,7 +159,7 @@ export const CreatorsSection = ({ productId }: { productId: string }) => {
               : <span>Handles, emails and video links are locked. <b>Unlock contacts</b></span>}
           </div>
           <UnlockActions productId={productId} offer={data.unlock} spare={data.access?.spare_unlocks ?? 0}
-            proLine={`Real supplier cost, exact margin${s.exact_with_email ? `, and ${s.exact_with_email} creator emails` : ""}. Pro $39/mo · cancel anytime`} />
+            proLine={`Real supplier cost, exact margin${s.exact_with_email ? `, and ${s.exact_with_email} creator emails` : ""}. Pro ${proPrice} · cancel anytime`} />
         </div>
       )}
       {findUrl && (
@@ -218,7 +199,7 @@ export const SuppliersTeaser = ({ productId }: { productId: string }) => {
             </div>
             <div className="text-right text-[12px]">
               <div className="text-muted-foreground">Unit cost</div>
-              <BlurredValue seed={p.platform} fake={fakeFor(p.platform, ["$4.80", "$6.15", "$2.90", "$11.40"])} hint="Exact supplier cost and link are locked on the Free plan." />
+              <LockedValue w={40} hint="Exact supplier cost and link are locked on the Free plan." />
             </div>
           </div>
         ))}

@@ -93,3 +93,24 @@ describe("server config", () => {
     expect(c.features.free_blur).toBe(true);
   });
 });
+
+describe("lib/format", async () => {
+  const { fmtNum, fmtUsd, fmtPct, fmtCount, leafCategory, bandFloor } = await import("@/lib/format");
+  it("formats numbers like before the consolidation", () => {
+    expect(fmtNum(0)).toBe("—");
+    expect(fmtNum(null)).toBe("—");
+    expect(fmtNum(2342)).toBe("2.3K");
+    expect(fmtUsd(222490)).toBe("$222.5K");
+    expect(fmtUsd(2_150_000)).toBe("$2.15M");
+    expect(fmtPct(12)).toBe("+12.0%");
+    expect(fmtPct(-140)).toBe("-140%");
+    expect(fmtCount(48_400)).toBe("48K");
+    expect(leafCategory("Home > Kitchen > Knives")).toBe("Knives");
+  });
+  it("reads score bands", () => {
+    expect(bandFloor("80+")).toBe(80);
+    expect(bandFloor("65-79")).toBe(65);
+    expect(bandFloor("<50")).toBe(0);
+    expect(bandFloor(null)).toBeNull();
+  });
+});
