@@ -122,6 +122,14 @@ export const STATIC_ROUTES: Record<string, RouteSeo> = {
     changefreq: "daily",
     jsonLd: () => [crumbs("Blog", "/blog")],
   },
+  "/reports/tiktok-shop-profit-benchmarks": {
+    title: "TikTok Shop Profit & Commission Benchmarks 2026 Report",
+    description:
+      "TikTok Shop US benchmarks from 639 top-selling products: median price, affiliate commission and video vs LIVE revenue by category, with method and sources.",
+    priority: 0.8,
+    changefreq: "monthly",
+    selfHead: true,
+  },
   "/embed/profit-calculator": {
     title: "Embeddable TikTok Shop Profit Calculator | TikProfitPro",
     description:

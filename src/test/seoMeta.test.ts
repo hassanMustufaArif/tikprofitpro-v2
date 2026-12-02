@@ -3,6 +3,7 @@ import { STATIC_ROUTES } from "@/seo/routes";
 import { allPageMeta } from "@/seo/allPageMeta";
 import { canonicalUrl } from "@/seo/site";
 import { prerenderPaths, sitemapEntries } from "@/seo/prerenderManifest";
+import benchmarks from "@/data/benchmarks.json";
 
 const metas = allPageMeta();
 
@@ -32,6 +33,10 @@ describe("route metadata", () => {
       expect(seen.get(m.description), `${m.path} repeats the description of ${seen.get(m.description)}`).toBeUndefined();
       seen.set(m.description, m.path);
     }
+  });
+
+  it("the report description's sample size matches the benchmark data", () => {
+    expect(STATIC_ROUTES["/reports/tiktok-shop-profit-benchmarks"].description).toContain(`${benchmarks.products.rows} top-selling`);
   });
 
   it("canonicals use the served trailing-slash form", () => {

@@ -70,3 +70,5 @@ Disallow: /reset
 Disallow: /forgot
 
 Sitemap: https://tikprofitpro.shop/sitemap.xml
+# Posts published since the last site build (lists only live, non-redirected posts):
+Sitemap: https://api.tikprofitpro.shop/sitemap.xml
