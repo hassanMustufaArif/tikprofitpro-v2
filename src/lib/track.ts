@@ -1,14 +1,11 @@
-// src/lib/track.ts
-// 1) In src/lib/api.ts add this line inside the `api` object:
-//      track: (data: object) => apiFetch("/track", { method: "POST", body: JSON.stringify(data) }),
-// 2) Call setTrackUser(email) when auth state changes (null on sign out).
-// 3) Call usePageTracking() once inside a component rendered under <BrowserRouter>.
+// Journey tracking (POST /track). The server derives who the user is from the bearer token, so the
+// client never sends user_email. Payment and checkout events are recorded server-side only (webhooks):
+// the API rejects them from clients, so they are dropped here before any request goes out.
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { api } from "@/lib/api";
 
 const KEY = "tpp_anon_id";
-let currentEmail: string | null = null;
 
 function anonId(): string {
   let id = localStorage.getItem(KEY);
@@ -19,14 +16,14 @@ function anonId(): string {
   return id;
 }
 
-export function setTrackUser(email: string | null) {
-  currentEmail = email ? email.toLowerCase() : null;
-}
+/** Event names only the server may record. */
+export const isServerOnlyEvent = (event: string) => event === "payment_success" || event.startsWith("checkout_");
 
 export function track(event: string, props: Record<string, unknown> = {}) {
-  (api as any)
-    .track({ anon_id: anonId(), event, user_email: currentEmail, path: window.location.pathname, props })
-    .catch(() => {});
+  if (isServerOnlyEvent(event)) return;
+  try {
+    api.track({ anon_id: anonId(), event, path: window.location.pathname, props }).catch(() => {});
+  } catch { /* tracking never breaks the page */ }
 }
 
 export function usePageTracking() {

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { useCheckout } from "@/hooks/useCheckout";
 import { safeImageSrc } from "@/lib/safeUrl";
 import { usePlan } from "@/hooks/usePlan";
+import { useServerConfig } from "@/hooks/useServerConfig";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatPrice, normalizeStage } from "@/lib/productFormat";
 import { track } from "@/lib/track";
@@ -66,27 +67,30 @@ const Dashboard = () => {
     queryFn: () => api.getStats(),
   });
 
-  // Wait for the session so the first request isn't sent signed-out (which returns the free top 10).
+  // Wait only for the session (so the request carries the bearer), not for /me: the response says
+  // which plan the server applied. Checkout return invalidates this key when the plan changes.
   const { user, loading: authLoading } = useAuth();
-  const { plan, isLoading: planLoading } = usePlan();
-  // Plan in the key: the Free top 10 must not be reused once this user is Pro (plans audit 2026-11-14).
+  const { plan: mePlan, isLoading: planLoading } = usePlan();
   const { data: productsData, isLoading: productsQueryLoading, error: productsError } = useQuery({
-    queryKey: ["dashboard-products", user?.id ?? "anon", plan],
+    queryKey: ["dashboard-products", user?.id ?? "anon"],
     queryFn: () => api.getProducts(),
-    enabled: !authLoading && !planLoading,
+    enabled: !authLoading,
   });
+  const plan = typeof productsData?.plan === "string" ? productsData.plan : mePlan;
 
   const stats = statsData?.stats ?? {};
   const { checkout, loading: checkoutLoading } = useCheckout();
 
   const statKeys = ["total_products", "hot", "rising", "watch"];
-  const productsLoading = authLoading || planLoading || productsQueryLoading;
+  const productsLoading = authLoading || productsQueryLoading;
 
   const rawProducts = Array.isArray(productsData) ? productsData : productsData?.products ?? [];
   // Show nothing plan-specific until the plan is known, so Pro users never see a Free flash.
-  const isFree = !planLoading && plan === "free";
-  const productLimit = isFree ? 10 : rawProducts.length;
-  const products = rawProducts.slice(0, productLimit);
+  const isFree = (typeof productsData?.plan === "string" || !planLoading) && plan === "free";
+  // The server already caps Free at its limit; the count shown is what it sent.
+  const config = useServerConfig(productsData);
+  const products = rawProducts;
+  const productLimit = isFree ? products.length || config.limits.free_limit : products.length;
 
   return (
     <div className="space-y-6 md:space-y-8 animate-slide-up pb-20 md:pb-6">
@@ -95,7 +99,7 @@ const Dashboard = () => {
           <div className="flex items-start sm:items-center gap-3">
             <AlertCircle className="h-5 w-5 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
             <p className="text-sm font-medium">
-              You're on the <span className="font-bold">Free Plan</span>, which shows the top 10 products. Upgrade to Pro for the full list and search.
+              You're on the <span className="font-bold">Free Plan</span>, which shows the top {config.limits.free_limit} products. Upgrade to Pro for the full list and search.
             </p>
           </div>
           <Link to="/pricing" onClick={() => track("upgrade_click", { from: "dashboard_banner" })}>
@@ -281,7 +285,7 @@ const Dashboard = () => {
             <Crown className="h-6 w-6 text-emerald-700 shrink-0" />
             <p className="text-sm font-medium">
               Unlock the full product list, search and 50 sourcing credits a month –{" "}
-              <span className="text-emerald-700 font-semibold">Upgrade to Pro $39/mo</span>
+              <span className="text-emerald-700 font-semibold">Upgrade to Pro {config.offers.pro_price_label}</span>
             </p>
           </div>
           <Button onClick={() => checkout("pro")} disabled={checkoutLoading}

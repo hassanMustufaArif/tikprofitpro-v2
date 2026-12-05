@@ -9,6 +9,7 @@ import { savePendingPlan } from "@/lib/authFlow";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { track } from "@/lib/track";
+import { useServerConfig } from "@/hooks/useServerConfig";
 
 const Pricing = () => {
   const { session } = useAuth();
@@ -16,6 +17,7 @@ const Pricing = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+  const proPrice = useServerConfig().offers.pro_price_label;
 
   useEffect(() => {
     if (location.hash === "#free") {
@@ -52,7 +54,7 @@ const Pricing = () => {
 
       <section className="pt-28 md:pt-36 pb-16 md:pb-24 max-w-5xl mx-auto px-4 md:px-6">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-10 md:mb-14">
-          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-4">Simple, Transparent Pricing</h1>
+          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-4">TikProfitPro Pricing: Simple, Transparent Plans</h1>
           <p className="text-sm md:text-base" style={{ color: "#888" }}>One product win pays for months of TikProfitPro</p>
         </motion.div>
 
@@ -84,7 +86,7 @@ const Pricing = () => {
               <p className="text-sm" style={{ color: "#00ff85" }}>Pro</p>
               <span className="text-xs px-3 py-1 rounded-full border" style={{ background: "rgba(0,255,133,0.1)", borderColor: "rgba(0,255,133,0.25)", color: "#00ff85" }}>Most Popular</span>
             </div>
-            <p className="text-4xl md:text-5xl font-extrabold mt-1">$39</p>
+            <p className="text-4xl md:text-5xl font-extrabold mt-1">{proPrice.split("/")[0]}</p>
             <p className="text-xs mt-1 mb-5 md:mb-6" style={{ color: "#666" }}>per month</p>
             {["Full list of trending products", "50 sourcing credits/month", "Alibaba + AliExpress (Amazon in beta)", "Product search", "Profit calculator", "Rankings refreshed regularly"].map((f) => (
               <div key={f} className="flex items-center gap-2 text-sm mb-2.5"><span style={{ color: "#00ff85" }}>✓</span> {f}</div>
@@ -92,7 +94,7 @@ const Pricing = () => {
             <button onClick={() => handleCheckout("pro")} disabled={loadingPlan === "pro"}
               className="mt-5 md:mt-6 w-full inline-flex justify-center py-3.5 rounded-xl text-sm font-semibold transition-all hover:-translate-y-0.5 disabled:opacity-50 min-h-[44px] items-center"
               style={{ background: "linear-gradient(135deg, #00ff85, #00cc6a)", color: "#080808", boxShadow: "0 0 30px rgba(0,255,133,0.3)" }}>
-              {loadingPlan === "pro" ? "Loading..." : "Start for $39/mo →"}
+              {loadingPlan === "pro" ? "Loading..." : `Start for ${proPrice} →`}
             </button>
           </motion.div>
 

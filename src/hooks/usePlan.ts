@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
+import { readServerConfig, type ServerConfig } from "@/lib/serverConfig";
 
 export type Plan = "free" | "pro" | "ultimate";
 
@@ -20,25 +21,35 @@ const asPlan = (raw: unknown): Plan => {
  * Every page uses this hook so the dashboard, sidebar, products and settings never disagree.
  * NOTE: this is display only. Real access control is enforced server-side.
  */
-export async function loadPlan(email: string): Promise<{ plan: Plan; billingPlan: Plan; admin: boolean }> {
+// `me` is the raw /me body (null when unavailable): the source of features, limits and prices.
+export type LoadedPlan = { plan: Plan; billingPlan: Plan; admin: boolean; config: ServerConfig; me: Record<string, unknown> | null };
+
+export async function loadPlan(email: string): Promise<LoadedPlan> {
   try {
     const me = await api.getMe();
     if (me && typeof me.plan === "string") {
-      return { plan: asPlan(me.plan), billingPlan: asPlan(me.billing_plan ?? me.plan), admin: !!me.admin };
+      return { plan: asPlan(me.plan), billingPlan: asPlan(me.billing_plan ?? me.plan), admin: !!me.admin, config: readServerConfig(me), me };
     }
   } catch { /* old API without /me, or offline: use the stored plan */ }
   // users.user_email is stored lowercased; the auth email may not be.
   const { data } = await supabase.from("users").select("plan").eq("user_email", email.trim().toLowerCase()).maybeSingle();
   const plan = asPlan(data?.plan);
-  return { plan, billingPlan: plan, admin: false };
+  return { plan, billingPlan: plan, admin: false, config: readServerConfig(), me: null };
+}
+
+/** Signed out: the plan is Free; /me still carries the features, limits and prices. */
+export async function loadAnonConfig(): Promise<LoadedPlan> {
+  let me: Record<string, unknown> | null = null;
+  try { me = await api.getMe(); } catch { /* defaults */ }
+  return { plan: "free", billingPlan: "free", admin: false, config: readServerConfig(me), me };
 }
 
 export function usePlan() {
   const { user, loading: authLoading } = useAuth();
   const { data, isPending } = useQuery({
-    queryKey: [PLAN_QUERY_KEY, user?.email],
-    queryFn: () => (user?.email ? loadPlan(user.email) : null),
-    enabled: !!user?.email,
+    queryKey: [PLAN_QUERY_KEY, user?.email ?? "anon"],
+    queryFn: () => (user?.email ? loadPlan(user.email) : loadAnonConfig()),
+    enabled: !authLoading,
     staleTime: 60_000,
   });
   const plan: Plan = data?.plan ?? "free";
@@ -51,5 +62,8 @@ export function usePlan() {
     // Stored plan (what Lemon Squeezy bills). Differs from `plan` only for admins.
     billingPlan: (data?.billingPlan ?? "free") as Plan,
     isAdmin: !!data?.admin,
+    // Features / limits / prices from /me; defaults (and VITE_ flags) until it arrives.
+    config: data?.config ?? readServerConfig(),
+    serverMe: data?.me ?? null,
   };
 }

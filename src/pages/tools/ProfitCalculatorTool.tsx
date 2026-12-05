@@ -1,0 +1,229 @@
+import { useMemo, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import ToolLayout from "@/components/tools/ToolLayout";
+import SEOHead from "@/components/SEOHead";
+import ToolHead from "@/components/tools/ToolHead";
+import {
+  Bluf, DataTable, EmbedCodeButton, FaqBlock, HubLinks, NumberField, ProductsCta, Section, SourceList, Stat,
+} from "@/components/tools/parts";
+import NotFound from "@/pages/NotFound";
+import { fmtMoney, fmtPct, shopProfit } from "@/lib/calculators";
+import { VERIFIED_REFERRAL_PCT, SOURCES } from "@/data/sources";
+import {
+  BENCHMARKS, CATEGORIES, DATA_WINDOW, MIN_SAMPLE, OVERALL, PROFIT_TOOL_PATH, categoryDefaults, categoryDescription,
+  categoryFaqs, categoryNote, categoryPath, categorySummaryRow, categoryTitle, childrenOf, displayName, findCategory,
+  parentOf, type CategoryBenchmark,
+} from "@/data/categories";
+import { breadcrumbLd, calculatorAppLd, faqLd, type Faq } from "@/seo/schema";
+import { href } from "@/seo/site";
+
+export const PROFIT_TOOL_FAQS: Faq[] = [
+  {
+    q: "How do I calculate profit on a TikTok Shop sale?",
+    a: `Net profit per unit = selling price - supplier cost - shipping - TikTok's referral fee (${VERIFIED_REFERRAL_PCT}% for most US categories) - the affiliate commission you pay creators. Margin is net profit divided by the selling price. Ad spend comes out of what is left, which is why the calculator also shows break-even ROAS.`,
+  },
+  {
+    q: "What is the TikTok Shop referral fee in 2026?",
+    a: `TikTok Shop's US category table (updated 12/01/2026) lists ${VERIFIED_REFERRAL_PCT}% for most categories and 5% for five fine-jewelry sub-categories and Pre-Owned items. The fee is charged on the sale price plus shipping paid by the buyer, minus seller discounts. Until December 31, 2026, a 2.9% rate applies to the part of a sale above a threshold in listed high-value categories.`,
+  },
+  {
+    q: "Did TikTok Shop raise the referral fee to 8%?",
+    a: `Some seller guides say the US fee rose to 8% in 2026, but TikTok's own Seller University fee table, updated December 1, 2026, still lists ${VERIFIED_REFERRAL_PCT}% for most categories, and we found no official TikTok notice of an 8% rate. The rate on your settlement statement is the one you pay, so check it and change the fee field if yours differs.`,
+  },
+  {
+    q: "What is break-even ROAS on TikTok Shop?",
+    a: "Break-even ROAS is the return on ad spend at which ads use up all of your profit: selling price divided by net profit per unit before ads. If you earn $8 on a $32 sale, you break even at a ROAS of 4.0; any campaign below that loses money on each order.",
+  },
+  {
+    q: "What affiliate commission should I offer TikTok creators?",
+    a: `TikTok lets sellers set 1% to 80%. In our product database snapshot (${OVERALL.n} top-selling US products, ${DATA_WINDOW}), the median listed open commission was ${OVERALL.commission_pct.median}%, with the middle half between ${OVERALL.commission_pct.p25}% and ${OVERALL.commission_pct.p75}%. Offer what your margin can carry after fees and shipping.`,
+  },
+];
+
+export const PROFIT_TOOL_DESCRIPTION =
+  "Free calculator for TikTok Shop US sellers: net profit per unit, profit margin and break-even ROAS after the 6% referral fee, shipping and affiliate commission.";
+
+function commissionExtremes() {
+  const top = CATEGORIES.filter((c) => c.level === 1 && c.commission_pct.median != null)
+    .sort((a, b) => (b.commission_pct.median ?? 0) - (a.commission_pct.median ?? 0));
+  if (top.length < 2) return "";
+  const hi = top[0], lo = top[top.length - 1];
+  return ` ${displayName(hi)} had the highest median commission (${hi.commission_pct.median}%) and ${displayName(lo)} the lowest (${lo.commission_pct.median}%).`;
+}
+
+/** Margin in an illustrative scenario (assumptions stated next to the table). */
+const exampleMargin = (c: CategoryBenchmark) => {
+  const d = categoryDefaults(c);
+  return shopProfit({ price: +d.price, supplierCost: +d.supplierCost, shipping: +d.shipping, referralPct: VERIFIED_REFERRAL_PCT, affiliatePct: +d.affiliatePct }).marginPct;
+};
+
+function Calculator({ category }: { category?: CategoryBenchmark }) {
+  const init = category ? categoryDefaults(category) : { price: "29.99", supplierCost: "7.50", shipping: "5.00", affiliatePct: "10" };
+  const [price, setPrice] = useState(init.price);
+  const [cost, setCost] = useState(init.supplierCost);
+  const [ship, setShip] = useState(init.shipping);
+  const [fee, setFee] = useState(String(VERIFIED_REFERRAL_PCT));
+  const [aff, setAff] = useState(init.affiliatePct);
+  const r = useMemo(() => shopProfit({ price: +price, supplierCost: +cost, shipping: +ship, referralPct: +fee, affiliatePct: +aff }), [price, cost, ship, fee, aff]);
+  const has = +price > 0;
+  return (
+    <div className="mt-8 grid gap-6 rounded-2xl border border-[#E9E9EC] p-5 md:grid-cols-2 md:p-6">
+      <form className="space-y-4" onSubmit={(e) => e.preventDefault()} aria-label="Profit calculator inputs">
+        <NumberField id="price" label="Selling price ($)" value={price} onChange={setPrice}
+          hint={category ? `Prefilled with the ${displayName(category)} median (${fmtMoney(category.price.median ?? 0)}).` : "What the buyer pays for one unit."} />
+        <NumberField id="supplier-cost" label="Supplier unit cost ($)" value={cost} onChange={setCost}
+          hint="Your Alibaba / AliExpress quote per unit, landed. The prefilled value is an example, not a benchmark." />
+        <NumberField id="shipping" label="Shipping cost per unit ($)" value={ship} onChange={setShip} hint="Label or fulfilment cost you pay per order (example value)." />
+        <NumberField id="referral-fee" label="TikTok referral fee (%)" value={fee} onChange={setFee} suffix="%"
+          hint={<>6% for most US categories per <a className="underline" href={SOURCES.referralFees.url} target="_blank" rel="noopener">TikTok's fee table</a>; 5% for select jewelry and pre-owned.</>} />
+        <NumberField id="affiliate" label="Affiliate commission (%)" value={aff} onChange={setAff} suffix="%"
+          hint={category ? `Prefilled with the category's median listed commission (${category.commission_pct.median}%). Use 0 if you sell without creators.` : "What you pay creators per sale (TikTok allows 1-80%). Use 0 without creators."} />
+      </form>
+      <div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
+          <Stat label="Net profit / unit" value={has ? fmtMoney(r.netProfit) : "-"} tone={has ? (r.netProfit >= 0 ? "good" : "bad") : undefined} />
+          <Stat label="Profit margin" value={has ? fmtPct(r.marginPct) : "-"} />
+          <Stat label="Break-even ROAS" value={has && r.breakEvenRoas ? r.breakEvenRoas.toFixed(2) : "-"} />
+        </div>
+        {has && (
+          <dl className="mt-4 space-y-2 text-[14px]">
+            <div className="flex justify-between"><dt className="mk-muted">TikTok referral fee</dt><dd className="mk-num">{fmtMoney(-r.referralFee)}</dd></div>
+            <div className="flex justify-between"><dt className="mk-muted">Affiliate commission</dt><dd className="mk-num">{fmtMoney(-r.affiliateCommission)}</dd></div>
+            <div className="flex justify-between"><dt className="mk-muted">Break-even selling price</dt><dd className="mk-num">{r.breakEvenPrice != null ? fmtMoney(r.breakEvenPrice) : "-"}</dd></div>
+          </dl>
+        )}
+        <p className="mt-4 text-[12px] mk-muted">
+          {r.breakEvenRoas == null && has ? "No ROAS breaks even: the sale loses money before any ad spend. " : ""}
+          Estimates before sales tax. Assumes free shipping to the buyer (TikTok also charges the fee on buyer-paid shipping).
+        </p>
+        <div className="mt-4"><EmbedCodeButton /></div>
+      </div>
+    </div>
+  );
+}
+
+function CategoryBenchmarks({ c }: { c: CategoryBenchmark }) {
+  const n = displayName(c);
+  const row = categorySummaryRow(c);
+  const parent = parentOf(c);
+  const kids = childrenOf(c.slug);
+  return (
+    <>
+      <Section id="benchmarks" title={`${n} benchmarks on TikTok Shop`}
+        bluf={<>Across {c.n} top-selling {n} products, the median selling price was {row.price} and the median listed affiliate commission was {row.commission}. {row.video} of the group's revenue came from videos and {row.live} from LIVE ({DATA_WINDOW}).</>}>
+        <DataTable
+          caption={`${n}: ${c.n} top-selling TikTok Shop US products, 30-day window ${DATA_WINDOW}`}
+          head={["Metric", "Median", "Middle half (25th-75th percentile)"]}
+          rows={[
+            ["Average selling price", row.price, row.priceRange],
+            ["Listed affiliate commission", row.commission, `${c.commission_pct.p25}% to ${c.commission_pct.p75}% (${c.commission_pct.share_listed_pct}% of products list one)`],
+            ["Revenue per product, 30 days", row.revenue, `${fmtMoney(c.revenue_30d.p25 ?? 0, 0)} to ${fmtMoney(c.revenue_30d.p75 ?? 0, 0)}`],
+            ["Units sold per product, 30 days", row.units, "-"],
+            ["Creators promoting each product", row.creators, "-"],
+            ["Creator conversion ratio", `${c.creator_conversion_pct_median}%`, "-"],
+            ["Product rating", String(c.rating_median), "-"],
+          ]}
+          note={<>Source: TikProfitPro product database snapshot. Sample of top-selling products only, so typical (non-top) listings will sell less. Category-level aggregates; no individual products are published.</>}
+        />
+        <div className="mt-5">
+          <DataTable
+            caption={`Where ${n} revenue came from`}
+            head={["Channel", "Share of revenue"]}
+            rows={[["Shoppable videos", row.video], ["LIVE", row.live], ["Shop tab and product cards", `${c.revenue_share_pct.mall}%`]]}
+          />
+        </div>
+        {c.top_subcategory && c.top_subcategory.n / c.n >= 0.5 && (
+          <p className="mt-4 text-[14px] text-[#55595F]">
+            Note: {c.top_subcategory.n} of the {c.n} products in this sample are {c.top_subcategory.name}, so these figures mostly describe that sub-category.
+          </p>
+        )}
+      </Section>
+      <Section title={`Selling ${n} on TikTok Shop: what to check`} bluf={categoryNote(c)}>
+        {(parent || kids.length > 0) && (
+          <p className="text-[15px] text-[#55595F]">
+            {parent && <>Part of <Link className="underline" to={href(categoryPath(parent.slug))}>{displayName(parent)}</Link>. </>}
+            {kids.length > 0 && <>Narrower calculators: {kids.map((k, i) => (
+              <span key={k.slug}>{i > 0 && ", "}<Link className="underline" to={href(categoryPath(k.slug))}>{displayName(k)}</Link></span>
+            ))}.</>}
+          </p>
+        )}
+      </Section>
+    </>
+  );
+}
+
+export default function ProfitCalculatorTool() {
+  const { category: slug } = useParams();
+  const category = slug ? findCategory(slug) : undefined;
+  if (slug && !category) return <NotFound />;
+
+  const path = category ? categoryPath(category.slug) : PROFIT_TOOL_PATH;
+  const crumbs = [
+    { name: "Home", path: "/" },
+    { name: "Free tools", path: "/tools" },
+    { name: "TikTok Shop profit calculator", path: PROFIT_TOOL_PATH },
+    ...(category ? [{ name: displayName(category), path }] : []),
+  ];
+  const faqs = category ? categoryFaqs(category) : PROFIT_TOOL_FAQS;
+  const h1 = category ? `${displayName(category)} Profit Calculator for TikTok Shop` : "TikTok Shop Profit Calculator";
+
+  return (
+    <ToolLayout crumbs={crumbs}>
+      {!category && <ToolHead path={PROFIT_TOOL_PATH} name="TikTok Shop Profit Calculator" description={PROFIT_TOOL_DESCRIPTION} faqs={faqs} crumbs={crumbs} />}
+      {category && (
+        <SEOHead title={categoryTitle(category)} description={categoryDescription(category)} path={path}
+          jsonLd={[calculatorAppLd(h1, categoryDescription(category), path), faqLd(faqs), breadcrumbLd(crumbs)]} />
+      )}
+      <h1 className="mt-4 text-[36px] md:text-[48px] font-semibold leading-[1.05] tracking-[-0.04em]">{h1}</h1>
+      <Bluf>
+        {category
+          ? <>Enter your supplier cost and shipping to see net profit, margin and break-even ROAS for a {displayName(category)} product. Price and commission start at the median of {category.n} top-selling products in this category; TikTok's referral fee is {VERIFIED_REFERRAL_PCT}%.</>
+          : <>Enter your selling price, supplier cost, shipping and creator commission to see net profit per unit, profit margin and break-even ROAS after TikTok Shop's {VERIFIED_REFERRAL_PCT}% US referral fee. Free, no sign-up, updates as you type.</>}
+      </Bluf>
+      <Calculator key={path} category={category} />
+      <ProductsCta />
+
+      {category ? <CategoryBenchmarks c={category} /> : (
+        <>
+          <Section id="how-it-works" title="How TikTok Shop profit is calculated"
+            bluf={<>Net profit per unit is the selling price minus supplier cost, shipping, the {VERIFIED_REFERRAL_PCT}% referral fee and affiliate commission. Margin is that profit divided by price, and break-even ROAS is price divided by profit, the point where ad spend wipes the profit out.</>}>
+            <ol className="list-decimal space-y-2 pl-5 text-[15px] text-[#2A2C30]">
+              <li>Referral fee = selling price x {VERIFIED_REFERRAL_PCT}% (TikTok adds buyer-paid shipping to the base).</li>
+              <li>Affiliate commission = selling price x your commission rate.</li>
+              <li>Net profit per unit = price - supplier cost - shipping - referral fee - commission.</li>
+              <li>Profit margin = net profit / price. Break-even ROAS = price / net profit.</li>
+            </ol>
+          </Section>
+          <Section id="fees" title="TikTok Shop fees for US sellers in 2026"
+            bluf={<>TikTok Shop's own US fee table, updated December 1, 2026, lists a {VERIFIED_REFERRAL_PCT}% referral fee for most categories and 5% for select fine jewelry and Pre-Owned. Reports of an 8% rate are not backed by that table; check your settlement statement for the rate you actually pay.</>}>
+            <DataTable caption="US referral fee rates (TikTok Shop Seller University)" head={["Category group", "Referral fee"]}
+              rows={[
+                ["Most categories (beauty, home, kitchen, pets, electronics, fashion...)", `${VERIFIED_REFERRAL_PCT}%`],
+                ["Jewelry: diamond, gold, jade, platinum/carat gold, ruby/sapphire/emerald", "5%"],
+                ["All Pre-Owned categories", "5%"],
+                ["Listed high-value categories, portion above the threshold (until Dec 31, 2026)", "2.9%"],
+              ]}
+              note={<>Refunds: TikTok keeps a refund administration fee of 20% of the referral fee, capped at $5 per SKU (<a className="underline" href={SOURCES.referralFeeUpdate2024.url} target="_blank" rel="noopener">source</a>).</>} />
+          </Section>
+          <Section id="categories" title="Price and commission benchmarks by category"
+            bluf={<>Across {OVERALL.n} top-selling TikTok Shop US products ({DATA_WINDOW}), the median selling price was {fmtMoney(OVERALL.price.median ?? 0)} and the median listed affiliate commission {OVERALL.commission_pct.median}%. {commissionExtremes()}</>}>
+            <DataTable
+              caption={`Profit margins by category: medians from ${OVERALL.n} top-selling products, with an example margin`}
+              head={["Category", "Products (n)", "Median price", "Median commission", "Example margin*"]}
+              rows={CATEGORIES.filter((c) => c.level === 1).map((c) => {
+                const s = categorySummaryRow(c);
+                return [s.name, s.n, s.price, s.commission, fmtPct(exampleMargin(c))];
+              })}
+              note={<>*Example margin is a worked calculation, not a measured figure: median price and commission, supplier cost set to 25% of price, $5 shipping, {VERIFIED_REFERRAL_PCT}% referral fee, no ads. Categories with fewer than {MIN_SAMPLE} products in the data are not shown. <Link className="underline" to={href("/reports/tiktok-shop-profit-benchmarks")}>Full report and method</Link>.</>}
+            />
+          </Section>
+        </>
+      )}
+
+      <FaqBlock faqs={faqs} />
+      <SourceList ids={["referralFees", "referralFeeUpdate2024", "affiliateCommission"]}
+        extra={<li>Category figures: TikProfitPro product database snapshot, {BENCHMARKS.products.rows} top-selling TikTok Shop US products, sales window {DATA_WINDOW}; medians and quartiles computed by scripts/build-benchmarks.py. Products need at least $10,000 in 30-day sales; categories need at least {MIN_SAMPLE} products.</li>} />
+      <HubLinks current={PROFIT_TOOL_PATH} />
+    </ToolLayout>
+  );
+}

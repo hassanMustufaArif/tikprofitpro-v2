@@ -44,7 +44,7 @@ const activeCls = "bg-sidebar-accent text-foreground font-medium";
 export function AppSidebar() {
   const { checkout, loading } = useCheckout();
   const { user } = useAuth();
-  const { isPaid, label, isLoading: planLoading } = usePlan();
+  const { isPaid, label, isLoading: planLoading, config } = usePlan();
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
@@ -105,9 +105,9 @@ export function AppSidebar() {
         {user && !planLoading && !isPaid && (
           <div className="rounded-lg border border-border p-3 group-data-[collapsible=icon]:hidden">
             <div className="text-[12px] text-muted-foreground">Current plan</div>
-            <div className="text-[13px] font-medium text-foreground">{label} · 10 products</div>
+            <div className="text-[13px] font-medium text-foreground">{label} · {config.limits.free_limit} products</div>
             <button onClick={() => checkout("pro")} disabled={loading} className="app-btn w-full mt-3">
-              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Upgrade to Pro · $39/mo"}
+              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : `Upgrade to Pro · ${config.offers.pro_price_label}`}
             </button>
           </div>
         )}

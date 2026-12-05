@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, startTransition, useContext, useEffect, useState } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { useNavigate } from "react-router-dom";
@@ -29,16 +29,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // Set up listener BEFORE getting session (per best practices)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        setLoading(false);
+        // A transition: a prerendered page may still be hydrating its lazy route; an urgent update
+        // here would make React throw the server HTML away and client-render (a visible flash).
+        startTransition(() => {
+          setSession(session);
+          setUser(session?.user ?? null);
+          setLoading(false);
+        });
       }
     );
 
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
+      startTransition(() => {
+        setSession(session);
+        setUser(session?.user ?? null);
+        setLoading(false);
+      });
     });
 
     return () => subscription.unsubscribe();

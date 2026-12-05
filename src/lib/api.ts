@@ -53,6 +53,22 @@ function userText(v: unknown): string | undefined {
   return t;
 }
 
+/** "You've reached today's limit of 200 creator lookups. It resets at 5:00 AM." */
+export function dailyLimitMessage(limit: unknown, resetsAt: unknown): string {
+  const n = Number(limit);
+  const what = Number.isFinite(n) && n > 0 ? `today's limit of ${n.toLocaleString()} creator lookups` : "today's creator lookup limit";
+  let when = "tomorrow";
+  if (typeof resetsAt === "string") {
+    const d = new Date(resetsAt);
+    if (Number.isFinite(d.getTime())) {
+      const sameDay = d.toDateString() === new Date().toDateString();
+      const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      when = sameDay ? `at ${time}` : `${d.toLocaleDateString(undefined, { weekday: "short" })} at ${time}`;
+    }
+  }
+  return `You've reached ${what}. It resets ${when}.`;
+}
+
 async function toApiError(res: Response): Promise<ApiError> {
   let body: unknown = undefined;
   try {
@@ -80,6 +96,16 @@ async function toApiError(res: Response): Promise<ApiError> {
     return new ApiError(text, { status, kind: "forbidden", detail, code });
   }
   if (status === 429) {
+    // Daily reveal/export quota on /creators and /products/{id}/creators (remediation contract):
+    // {"detail": "daily_limit", "limit": N, "resets_at": ISO} (top level, or nested in detail).
+    const root = body && typeof body === "object" ? (body as Record<string, unknown>) : undefined;
+    const quota = detail === "daily_limit" ? root : obj && (obj.detail === "daily_limit" || obj.code === "daily_limit") ? obj : undefined;
+    if (quota) {
+      return new ApiError(dailyLimitMessage(quota.limit, quota.resets_at), {
+        status, kind: "rate_limit", code: "daily_limit",
+        detail: { limit: Number(quota.limit) || null, resets_at: typeof quota.resets_at === "string" ? quota.resets_at : null },
+      });
+    }
     // Server texts like "An Amazon search is already running for you" are friendlier than the generic one.
     const text = detailText && !/rate limit exceeded/i.test(detailText) ? detailText : API_MESSAGES.rateLimited;
     return new ApiError(text, { status, kind: "rate_limit", detail, code });
@@ -144,10 +170,9 @@ export const api = {
   getProducts: (params?: Record<string, string>) =>
     apiFetch(`/products?${new URLSearchParams(params)}`),
   // /search defaults to 20 rows server-side; ask for the max so paid search isn't silently cut at 20.
-  searchProducts: (query: string, limit = 100) =>
-    apiFetch(`/search?${new URLSearchParams({ q: query, limit: String(limit) })}`),
-  calcProfit: (data: object) =>
-    apiFetch("/calculate-profit", { method: "POST", body: JSON.stringify(data) }),
+  // `extra` carries sort / dir / launched_within (see productPaging.sortParams).
+  searchProducts: (query: string, limit = 25, offset = 0, extra: Record<string, string> = {}) =>
+    apiFetch(`/search?${new URLSearchParams({ q: query, limit: String(limit), offset: String(offset), ...extra })}`),
   getSuppliers: (product_id: string, platform: string) =>
     apiFetch(`/products/${product_id}/suppliers/${platform}`),
   getCredits: () => apiFetch("/credits"),
@@ -157,9 +182,6 @@ export const api = {
     apiFetch("/generate-listing", { method: "POST", body: JSON.stringify(data) }),
   getShops: (params?: Record<string, string>) =>
     apiFetch(`/shops?${new URLSearchParams(params)}`),
-  // Shops behind the current product list: product count, revenue share, growth, top products.
-  getCatalogueShops: (params?: Record<string, string>) =>
-    apiFetch(`/shops/catalogue?${new URLSearchParams(params)}`),
   getCreators: (params?: Record<string, string>) =>
     apiFetch(`/creators?${new URLSearchParams(params)}`),
   // Admin: supplier review queue
@@ -223,6 +245,8 @@ export const api = {
     markCheckoutStarted();
     window.location.href = checkoutUrl;
   },
-  track: (data: object) =>
+  // Journey events. Never carries user_email (the server derives it from the bearer token) and never
+  // payment_success / checkout_* (server-side only); see lib/track.ts.
+  track: (data: { anon_id: string; event: string; path?: string; props?: Record<string, unknown> }) =>
     apiFetch("/track", { method: "POST", body: JSON.stringify(data) }),
 };

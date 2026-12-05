@@ -4,13 +4,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { Menu, X } from "lucide-react";
 
-const navLinks = [
+const navLinks: { label: string; href: string; external?: boolean }[] = [
   { label: "Product", href: "/#features" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Calculator", href: "/calculator" },
-  { label: "Suppliers", href: "/suppliers" },
-  { label: "Tutorials", href: "/tutorials" },
-  { label: "Blog", href: "https://blog.tikprofitpro.shop/", external: true },
+  { label: "Pricing", href: "/pricing/" },
+  { label: "Free tools", href: "/tools/" },
+  { label: "Suppliers", href: "/suppliers/" },
+  { label: "Tutorials", href: "/tutorials/" },
+  { label: "Blog", href: "/blog/" },
 ];
 
 type Variant = "light" | "dark";

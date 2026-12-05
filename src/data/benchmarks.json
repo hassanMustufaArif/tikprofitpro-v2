@@ -1,0 +1,836 @@
+{
+  "generated_by": "scripts/build-benchmarks.py",
+  "generated_at": "2026-12-02",
+  "min_sample": 15,
+  "min_revenue_30d": 10000,
+  "products": {
+    "source": "TikProfitPro product database snapshot (top-selling TikTok Shop US products per category)",
+    "date_ranges": [
+      "2026-01-25~2026-02-23"
+    ],
+    "rows": 539,
+    "inputs": [
+      {
+        "rows": 18,
+        "kept_after_dedupe": 18,
+        "below_min_revenue": 0,
+        "date_ranges": [
+          "2026-01-25~2026-02-23"
+        ]
+      },
+      {
+        "rows": 100,
+        "kept_after_dedupe": 100,
+        "below_min_revenue": 0,
+        "date_ranges": [
+          "2026-01-25~2026-02-23"
+        ]
+      },
+      {
+        "rows": 100,
+        "kept_after_dedupe": 0,
+        "below_min_revenue": 100,
+        "date_ranges": [
+          "2026-01-25~2026-02-23"
+        ]
+      },
+      {
+        "rows": 100,
+        "kept_after_dedupe": 100,
+        "below_min_revenue": 0,
+        "date_ranges": [
+          "2026-01-25~2026-02-23"
+        ]
+      },
+      {
+        "rows": 159,
+        "kept_after_dedupe": 159,
+        "below_min_revenue": 0,
+        "date_ranges": [
+          "2026-01-25~2026-02-23"
+        ]
+      },
+      {
+        "rows": 100,
+        "kept_after_dedupe": 100,
+        "below_min_revenue": 0,
+        "date_ranges": [
+          "2026-01-25~2026-02-23"
+        ]
+      },
+      {
+        "rows": 62,
+        "kept_after_dedupe": 62,
+        "below_min_revenue": 0,
+        "date_ranges": [
+          "2026-01-25~2026-02-23"
+        ]
+      }
+    ],
+    "overall": {
+      "n": 539,
+      "price": {
+        "median": 33.42,
+        "p25": 25.41,
+        "p75": 50.52
+      },
+      "commission_pct": {
+        "median": 10.0,
+        "p25": 8.0,
+        "p75": 18.0,
+        "n_listed": 519,
+        "share_listed_pct": 96.3
+      },
+      "revenue_30d": {
+        "median": 58384.0,
+        "p25": 26459.0,
+        "p75": 97788.0
+      },
+      "units_30d_median": 1449.0,
+      "creators_median": 134.0,
+      "creator_conversion_pct_median": 42.9,
+      "rating_median": 4.6,
+      "revenue_share_pct": {
+        "video": 72.5,
+        "live": 17.7,
+        "mall": 9.8
+      }
+    },
+    "categories": [
+      {
+        "slug": "kitchenware",
+        "name": "Kitchenware",
+        "path": "Kitchenware",
+        "level": 1,
+        "parent": null,
+        "top_subcategory": {
+          "name": "Drinkware",
+          "n": 41
+        },
+        "n": 159,
+        "price": {
+          "median": 28.33,
+          "p25": 22.95,
+          "p75": 37.96
+        },
+        "commission_pct": {
+          "median": 10.0,
+          "p25": 10.0,
+          "p75": 15.0,
+          "n_listed": 153,
+          "share_listed_pct": 96.2
+        },
+        "revenue_30d": {
+          "median": 30583.0,
+          "p25": 19112.0,
+          "p75": 49168.0
+        },
+        "units_30d_median": 914.0,
+        "creators_median": 97.0,
+        "creator_conversion_pct_median": 45.6,
+        "rating_median": 4.7,
+        "revenue_share_pct": {
+          "video": 72.0,
+          "live": 26.6,
+          "mall": 1.3
+        }
+      },
+      {
+        "slug": "fashion-accessories",
+        "name": "Fashion Accessories",
+        "path": "Fashion Accessories",
+        "level": 1,
+        "parent": null,
+        "top_subcategory": {
+          "name": "Hair Extensions & Wigs",
+          "n": 88
+        },
+        "n": 100,
+        "price": {
+          "median": 61.53,
+          "p25": 43.81,
+          "p75": 77.95
+        },
+        "commission_pct": {
+          "median": 5.0,
+          "p25": 1.2,
+          "p75": 6.8,
+          "n_listed": 98,
+          "share_listed_pct": 98.0
+        },
+        "revenue_30d": {
+          "median": 111790.0,
+          "p25": 77664.0,
+          "p75": 161294.0
+        },
+        "units_30d_median": 2006.0,
+        "creators_median": 104.0,
+        "creator_conversion_pct_median": 45.6,
+        "rating_median": 4.6,
+        "revenue_share_pct": {
+          "video": 65.2,
+          "live": 9.0,
+          "mall": 25.8
+        }
+      },
+      {
+        "slug": "health",
+        "name": "Health",
+        "path": "Health",
+        "level": 1,
+        "parent": null,
+        "top_subcategory": {
+          "name": "Nutrition & Wellness",
+          "n": 98
+        },
+        "n": 100,
+        "price": {
+          "median": 36.55,
+          "p25": 27.67,
+          "p75": 49.16
+        },
+        "commission_pct": {
+          "median": 20.0,
+          "p25": 18.0,
+          "p75": 20.0,
+          "n_listed": 97,
+          "share_listed_pct": 97.0
+        },
+        "revenue_30d": {
+          "median": 99911.0,
+          "p25": 82825.0,
+          "p75": 126247.0
+        },
+        "units_30d_median": 2924.0,
+        "creators_median": 315.0,
+        "creator_conversion_pct_median": 40.7,
+        "rating_median": 4.6,
+        "revenue_share_pct": {
+          "video": 73.7,
+          "live": 24.6,
+          "mall": 1.7
+        }
+      },
+      {
+        "slug": "pet-supplies",
+        "name": "Pet Supplies",
+        "path": "Pet Supplies",
+        "level": 1,
+        "parent": null,
+        "top_subcategory": {
+          "name": "Dog & Cat Furniture",
+          "n": 19
+        },
+        "n": 100,
+        "price": {
+          "median": 32.53,
+          "p25": 25.43,
+          "p75": 40.77
+        },
+        "commission_pct": {
+          "median": 10.0,
+          "p25": 8.0,
+          "p75": 18.0,
+          "n_listed": 94,
+          "share_listed_pct": 94.0
+        },
+        "revenue_30d": {
+          "median": 34816.0,
+          "p25": 25992.0,
+          "p75": 52140.0
+        },
+        "units_30d_median": 994.0,
+        "creators_median": 108.0,
+        "creator_conversion_pct_median": 43.0,
+        "rating_median": 4.6,
+        "revenue_share_pct": {
+          "video": 85.5,
+          "live": 12.6,
+          "mall": 1.8
+        }
+      },
+      {
+        "slug": "phones-electronics",
+        "name": "Phones & Electronics",
+        "path": "Phones & Electronics",
+        "level": 1,
+        "parent": null,
+        "top_subcategory": {
+          "name": "Phones and Accessories",
+          "n": 61
+        },
+        "n": 62,
+        "price": {
+          "median": 26.12,
+          "p25": 23.09,
+          "p75": 34.86
+        },
+        "commission_pct": {
+          "median": 10.0,
+          "p25": 10.0,
+          "p75": 12.0,
+          "n_listed": 59,
+          "share_listed_pct": 95.2
+        },
+        "revenue_30d": {
+          "median": 29708.0,
+          "p25": 18130.0,
+          "p75": 46426.0
+        },
+        "units_30d_median": 915.0,
+        "creators_median": 186.0,
+        "creator_conversion_pct_median": 33.0,
+        "rating_median": 4.6,
+        "revenue_share_pct": {
+          "video": 80.5,
+          "live": 19.4,
+          "mall": 0.1
+        }
+      },
+      {
+        "slug": "beauty-personal-care",
+        "name": "Beauty & Personal Care",
+        "path": "Beauty & Personal Care",
+        "level": 1,
+        "parent": null,
+        "top_subcategory": {
+          "name": "Makeup",
+          "n": 6
+        },
+        "n": 18,
+        "price": {
+          "median": 34.99,
+          "p25": 25.01,
+          "p75": 45.09
+        },
+        "commission_pct": {
+          "median": 15.0,
+          "p25": 15.0,
+          "p75": 15.8,
+          "n_listed": 18,
+          "share_listed_pct": 100.0
+        },
+        "revenue_30d": {
+          "median": 45622.0,
+          "p25": 20498.0,
+          "p75": 75514.0
+        },
+        "units_30d_median": 858.0,
+        "creators_median": 70.0,
+        "creator_conversion_pct_median": 46.1,
+        "rating_median": 4.5,
+        "revenue_share_pct": {
+          "video": 83.9,
+          "live": 7.2,
+          "mall": 8.9
+        }
+      },
+      {
+        "slug": "drinkware",
+        "name": "Drinkware",
+        "path": "Kitchenware > Drinkware",
+        "level": 2,
+        "parent": "kitchenware",
+        "n": 41,
+        "price": {
+          "median": 29.48,
+          "p25": 24.99,
+          "p75": 34.99
+        },
+        "commission_pct": {
+          "median": 15.0,
+          "p25": 10.0,
+          "p75": 18.0,
+          "n_listed": 39,
+          "share_listed_pct": 95.1
+        },
+        "revenue_30d": {
+          "median": 26208.0,
+          "p25": 20064.0,
+          "p75": 59852.0
+        },
+        "units_30d_median": 870.0,
+        "creators_median": 162.0,
+        "creator_conversion_pct_median": 32.1,
+        "rating_median": 4.8,
+        "revenue_share_pct": {
+          "video": 64.6,
+          "live": 33.2,
+          "mall": 2.2
+        }
+      },
+      {
+        "slug": "kitchen-utensils-gadgets",
+        "name": "Kitchen Utensils & Gadgets",
+        "path": "Kitchenware > Kitchen Utensils & Gadgets",
+        "level": 2,
+        "parent": "kitchenware",
+        "n": 37,
+        "price": {
+          "median": 23.12,
+          "p25": 21.6,
+          "p75": 30.9
+        },
+        "commission_pct": {
+          "median": 10.0,
+          "p25": 10.0,
+          "p75": 15.0,
+          "n_listed": 36,
+          "share_listed_pct": 97.3
+        },
+        "revenue_30d": {
+          "median": 22972.0,
+          "p25": 17242.0,
+          "p75": 35906.0
+        },
+        "units_30d_median": 853.0,
+        "creators_median": 69.0,
+        "creator_conversion_pct_median": 55.5,
+        "rating_median": 4.6,
+        "revenue_share_pct": {
+          "video": 87.8,
+          "live": 11.7,
+          "mall": 0.5
+        }
+      },
+      {
+        "slug": "kitchen-knives",
+        "name": "Kitchen Knives",
+        "path": "Kitchenware > Kitchen Knives",
+        "level": 2,
+        "parent": "kitchenware",
+        "n": 21,
+        "price": {
+          "median": 27.27,
+          "p25": 24.36,
+          "p75": 27.86
+        },
+        "commission_pct": {
+          "median": 10.5,
+          "p25": 8.8,
+          "p75": 14.2,
+          "n_listed": 20,
+          "share_listed_pct": 95.2
+        },
+        "revenue_30d": {
+          "median": 28493.0,
+          "p25": 20205.0,
+          "p75": 45121.0
+        },
+        "units_30d_median": 1077.0,
+        "creators_median": 46.0,
+        "creator_conversion_pct_median": 66.2,
+        "rating_median": 4.7,
+        "revenue_share_pct": {
+          "video": 82.8,
+          "live": 16.7,
+          "mall": 0.5
+        }
+      },
+      {
+        "slug": "cutlery-tableware",
+        "name": "Cutlery & Tableware",
+        "path": "Kitchenware > Cutlery & Tableware",
+        "level": 2,
+        "parent": "kitchenware",
+        "n": 20,
+        "price": {
+          "median": 23.23,
+          "p25": 21.8,
+          "p75": 28.66
+        },
+        "commission_pct": {
+          "median": 10.0,
+          "p25": 8.5,
+          "p75": 15.0,
+          "n_listed": 19,
+          "share_listed_pct": 95.0
+        },
+        "revenue_30d": {
+          "median": 35470.0,
+          "p25": 17307.0,
+          "p75": 58324.0
+        },
+        "units_30d_median": 1060.0,
+        "creators_median": 80.0,
+        "creator_conversion_pct_median": 49.2,
+        "rating_median": 4.5,
+        "revenue_share_pct": {
+          "video": 81.8,
+          "live": 17.1,
+          "mall": 1.1
+        }
+      },
+      {
+        "slug": "dog-cat-furniture",
+        "name": "Dog & Cat Furniture",
+        "path": "Pet Supplies > Dog & Cat Furniture",
+        "level": 2,
+        "parent": "pet-supplies",
+        "n": 19,
+        "price": {
+          "median": 34.66,
+          "p25": 31.55,
+          "p75": 40.66
+        },
+        "commission_pct": {
+          "median": 8.0,
+          "p25": 5.5,
+          "p75": 10.0,
+          "n_listed": 19,
+          "share_listed_pct": 100.0
+        },
+        "revenue_30d": {
+          "median": 39050.0,
+          "p25": 29219.0,
+          "p75": 52506.0
+        },
+        "units_30d_median": 927.0,
+        "creators_median": 100.0,
+        "creator_conversion_pct_median": 33.0,
+        "rating_median": 4.6,
+        "revenue_share_pct": {
+          "video": 87.0,
+          "live": 11.8,
+          "mall": 1.2
+        }
+      },
+      {
+        "slug": "cookware",
+        "name": "Cookware",
+        "path": "Kitchenware > Cookware",
+        "level": 2,
+        "parent": "kitchenware",
+        "n": 18,
+        "price": {
+          "median": 56.33,
+          "p25": 32.67,
+          "p75": 59.94
+        },
+        "commission_pct": {
+          "median": 8.0,
+          "p25": 6.5,
+          "p75": 10.0,
+          "n_listed": 18,
+          "share_listed_pct": 100.0
+        },
+        "revenue_30d": {
+          "median": 56156.0,
+          "p25": 32480.0,
+          "p75": 86370.0
+        },
+        "units_30d_median": 1086.0,
+        "creators_median": 182.0,
+        "creator_conversion_pct_median": 34.8,
+        "rating_median": 4.7,
+        "revenue_share_pct": {
+          "video": 46.2,
+          "live": 53.4,
+          "mall": 0.4
+        }
+      },
+      {
+        "slug": "dog-cat-grooming",
+        "name": "Dog & Cat Grooming",
+        "path": "Pet Supplies > Dog & Cat Grooming",
+        "level": 2,
+        "parent": "pet-supplies",
+        "n": 17,
+        "price": {
+          "median": 33.42,
+          "p25": 21.77,
+          "p75": 53.28
+        },
+        "commission_pct": {
+          "median": 9.0,
+          "p25": 5.0,
+          "p75": 11.8,
+          "n_listed": 14,
+          "share_listed_pct": 82.4
+        },
+        "revenue_30d": {
+          "median": 32473.0,
+          "p25": 28206.0,
+          "p75": 52848.0
+        },
+        "units_30d_median": 889.0,
+        "creators_median": 93.0,
+        "creator_conversion_pct_median": 35.9,
+        "rating_median": 4.6,
+        "revenue_share_pct": {
+          "video": 92.6,
+          "live": 7.3,
+          "mall": 0.1
+        }
+      },
+      {
+        "slug": "dog-cat-litter",
+        "name": "Dog & Cat Litter",
+        "path": "Pet Supplies > Dog & Cat Litter",
+        "level": 2,
+        "parent": "pet-supplies",
+        "n": 16,
+        "price": {
+          "median": 33.75,
+          "p25": 30.0,
+          "p75": 39.91
+        },
+        "commission_pct": {
+          "median": 10.5,
+          "p25": 8.0,
+          "p75": 13.0,
+          "n_listed": 16,
+          "share_listed_pct": 100.0
+        },
+        "revenue_30d": {
+          "median": 30091.0,
+          "p25": 23369.0,
+          "p75": 37416.0
+        },
+        "units_30d_median": 730.0,
+        "creators_median": 46.0,
+        "creator_conversion_pct_median": 54.5,
+        "rating_median": 4.7,
+        "revenue_share_pct": {
+          "video": 73.7,
+          "live": 25.3,
+          "mall": 1.1
+        }
+      },
+      {
+        "slug": "bakeware",
+        "name": "Bakeware",
+        "path": "Kitchenware > Bakeware",
+        "level": 2,
+        "parent": "kitchenware",
+        "n": 15,
+        "price": {
+          "median": 32.44,
+          "p25": 24.92,
+          "p75": 41.66
+        },
+        "commission_pct": {
+          "median": 10.0,
+          "p25": 8.5,
+          "p75": 12.8,
+          "n_listed": 14,
+          "share_listed_pct": 93.3
+        },
+        "revenue_30d": {
+          "median": 31080.0,
+          "p25": 18525.0,
+          "p75": 40145.0
+        },
+        "units_30d_median": 623.0,
+        "creators_median": 71.0,
+        "creator_conversion_pct_median": 47.6,
+        "rating_median": 4.7,
+        "revenue_share_pct": {
+          "video": 80.6,
+          "live": 14.0,
+          "mall": 5.4
+        }
+      },
+      {
+        "slug": "dog-cat-accessories",
+        "name": "Dog & Cat Accessories",
+        "path": "Pet Supplies > Dog & Cat Accessories",
+        "level": 2,
+        "parent": "pet-supplies",
+        "n": 15,
+        "price": {
+          "median": 33.84,
+          "p25": 24.66,
+          "p75": 40.22
+        },
+        "commission_pct": {
+          "median": 15.0,
+          "p25": 8.0,
+          "p75": 18.0,
+          "n_listed": 15,
+          "share_listed_pct": 100.0
+        },
+        "revenue_30d": {
+          "median": 39524.0,
+          "p25": 32194.0,
+          "p75": 44031.0
+        },
+        "units_30d_median": 1099.0,
+        "creators_median": 166.0,
+        "creator_conversion_pct_median": 28.4,
+        "rating_median": 4.5,
+        "revenue_share_pct": {
+          "video": 85.4,
+          "live": 7.9,
+          "mall": 6.7
+        }
+      }
+    ],
+    "skipped": [
+      {
+        "name": "Health > Nutrition & Wellness",
+        "n": 98,
+        "reason": "is 98% of Health, so it would duplicate the parent page"
+      },
+      {
+        "name": "Fashion Accessories > Hair Extensions & Wigs",
+        "n": 88,
+        "reason": "is 88% of Fashion Accessories, so it would duplicate the parent page"
+      },
+      {
+        "name": "Phones & Electronics > Phones and Accessories",
+        "n": 61,
+        "reason": "is 98% of Phones & Electronics, so it would duplicate the parent page"
+      },
+      {
+        "name": "Pet Supplies > Dog & Cat Healthcare",
+        "n": 12,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Pet Supplies > Dog & Cat Food",
+        "n": 11,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Beauty & Personal Care > Makeup",
+        "n": 6,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Beauty & Personal Care > Skincare",
+        "n": 6,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Beauty & Personal Care > Haircare & Styling",
+        "n": 6,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Fashion Accessories > Hair Accessories",
+        "n": 5,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Pet Supplies > Dog & Cat Clothing",
+        "n": 5,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Kitchenware > Tea & Coffeeware",
+        "n": 4,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Fashion Accessories > Clothes Accessories",
+        "n": 3,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Fashion Accessories > Costume Jewelry & Accessories",
+        "n": 2,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Health > Medical Supplies",
+        "n": 2,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Kitchenware > Bar & Wine Utensils",
+        "n": 2,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Pet Supplies > Farm Animal & Poultry Supplies",
+        "n": 2,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Fashion Accessories > Fashion Watches & Accessories",
+        "n": 1,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Fashion Accessories > Eyewear",
+        "n": 1,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Kitchenware > Barbecue",
+        "n": 1,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Pet Supplies > Small Animal Supplies",
+        "n": 1,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Pet Supplies > Bird Supplies",
+        "n": 1,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Pet Supplies > Fish & Aquatic Supplies",
+        "n": 1,
+        "reason": "fewer than 15 products"
+      },
+      {
+        "name": "Phones & Electronics > Cameras & Photography",
+        "n": 1,
+        "reason": "fewer than 15 products"
+      }
+    ]
+  },
+  "creators": {
+    "source": "TikProfitPro creator database snapshot (creators promoting 50 trending TikTok Shop US products)",
+    "fetched": "2026-12-01",
+    "creators": 300,
+    "videos": 448,
+    "earns_commission_pct": 93.7,
+    "like_rate_pct_median": 1.13,
+    "tiers": [
+      {
+        "tier": "Nano (under 10K)",
+        "creators": 70,
+        "videos": 94,
+        "enough_data": true,
+        "like_rate_pct_median": 0.69
+      },
+      {
+        "tier": "Micro (10K-100K)",
+        "creators": 129,
+        "videos": 204,
+        "enough_data": true,
+        "like_rate_pct_median": 1.02
+      },
+      {
+        "tier": "Mid-tier (100K-500K)",
+        "creators": 61,
+        "videos": 116,
+        "enough_data": true,
+        "like_rate_pct_median": 1.32
+      },
+      {
+        "tier": "Macro (500K-1M)",
+        "creators": 7,
+        "videos": 9,
+        "enough_data": false,
+        "like_rate_pct_median": null
+      },
+      {
+        "tier": "Mega (1M+)",
+        "creators": 21,
+        "videos": 25,
+        "enough_data": true,
+        "like_rate_pct_median": 2.06
+      }
+    ],
+    "video_dates": {
+      "first": "2024-04-05",
+      "last": "2026-07-12"
+    }
+  }
+}

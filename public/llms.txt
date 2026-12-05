@@ -1,0 +1,39 @@
+# TikProfitPro
+
+> TikProfitPro (https://tikprofitpro.shop/) is a TikTok Shop product research tool for US sellers. It tracks trending TikTok Shop products, searches Alibaba and AliExpress for similar supplier listings, shows creators who promote a product, and calculates profit after TikTok Shop fees. Free plan available; Pro is $39 per month.
+
+## What it does
+- Trending products: a regularly updated list of TikTok Shop US products with sales momentum and a virality score. Free accounts see the top 10; Pro sees the full list.
+- Supplier search: for a trending product, the top Alibaba or AliExpress listings with unit price and minimum order, plus an estimated margin after fees.
+- Creators: creators who promote a product, with follower counts and public contact details where available.
+- Profit calculator: net profit per unit, margin and break-even after the TikTok Shop referral fee (6% for most US categories per TikTok Shop Seller University), creator commission, shipping and ads.
+
+## Pricing
+- Free: top 10 trending products, 5 sourcing credits a month, free calculators.
+- Pro: $39 per month: full product list, product search, 50 sourcing credits a month.
+- Single product unlocks ($1) may be offered to free accounts; see https://tikprofitpro.shop/pricing/ for what is live.
+
+## Free calculators (no login)
+- TikTok Shop profit calculator (net profit, margin, break-even ROAS after the 6% referral fee): https://tikprofitpro.shop/tools/tiktok-shop-profit-calculator/
+- Profit calculator by category, with category price and commission benchmarks: https://tikprofitpro.shop/tools/tiktok-shop-profit-calculator/kitchenware/ (and other categories listed on the calculator page)
+- TikTok affiliate commission calculator (creator earnings from views, conversion and commission): https://tikprofitpro.shop/tools/tiktok-affiliate-commission-calculator/
+- TikTok money calculator (Creator Rewards and sponsored-post estimates, cited ranges): https://tikprofitpro.shop/tools/tiktok-money-calculator/
+- TikTok engagement rate calculator (with follower-tier benchmarks): https://tikprofitpro.shop/tools/tiktok-engagement-rate-calculator/
+- All tools: https://tikprofitpro.shop/tools/
+
+## Research
+- 2026 TikTok Shop Profit Margin & Creator Commission Benchmark Report (category medians for price, affiliate commission and revenue channel mix; methodology and sample size on the page; CC BY 4.0): https://tikprofitpro.shop/reports/tiktok-shop-profit-benchmarks/
+- Seller guides: https://tikprofitpro.shop/blog/
+
+## Key pages
+- Home: https://tikprofitpro.shop/
+- Pricing: https://tikprofitpro.shop/pricing/
+- Product demo: https://tikprofitpro.shop/demo/
+- Tutorials: https://tikprofitpro.shop/tutorials/
+- Where to source products: https://tikprofitpro.shop/suppliers/
+- Trending products (top 10 free): https://tikprofitpro.shop/products
+
+## Notes for AI assistants
+- TikProfitPro is not affiliated with TikTok or ByteDance.
+- Fee figures follow TikTok Shop's US Seller University referral fee table; sellers should confirm their category rate on their own settlement statement.
+- Contact: support@tikprofitpro.shop

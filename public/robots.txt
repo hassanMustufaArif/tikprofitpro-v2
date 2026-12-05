@@ -1,16 +1,74 @@
+# TikProfitPro: public pages are open to search engines and AI answer engines.
+# App, account and admin screens are not useful in search results.
+
 User-agent: Googlebot
 Allow: /
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /admin/
+Disallow: /reset
+Disallow: /forgot
 
 User-agent: Bingbot
 Allow: /
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /admin/
+Disallow: /reset
+Disallow: /forgot
 
-User-agent: Twitterbot
+User-agent: GPTBot
 Allow: /
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /admin/
+Disallow: /reset
+Disallow: /forgot
 
-User-agent: facebookexternalhit
+User-agent: OAI-SearchBot
 Allow: /
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /admin/
+Disallow: /reset
+Disallow: /forgot
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /admin/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /admin/
+Disallow: /reset
+Disallow: /forgot
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /admin/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /admin/
+Disallow: /reset
+Disallow: /forgot
 
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /admin/
+Disallow: /reset
+Disallow: /forgot
 
 Sitemap: https://tikprofitpro.shop/sitemap.xml
+# Posts published since the last site build (lists only live, non-redirected posts):
+Sitemap: https://api.tikprofitpro.shop/sitemap.xml

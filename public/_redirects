@@ -1,0 +1,5 @@
+# Cloudflare Pages redirects. Old blog posts link to /profit-calculator, which never existed here.
+/profit-calculator   /tools/tiktok-shop-profit-calculator/   301
+/profit-calculator/  /tools/tiktok-shop-profit-calculator/   301
+/calculators         /tools/   301
+/calculators/        /tools/   301

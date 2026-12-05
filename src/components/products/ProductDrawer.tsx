@@ -1,0 +1,79 @@
+import { ArrowUpRight, Factory, ShoppingBag } from "lucide-react";
+import { safeUrl, safeImageSrc } from "@/lib/safeUrl";
+import { fmtNum, fmtUsd, leafCategory } from "@/lib/format";
+import { isEstimated7d, windowText, revenueFor, unitsFor } from "@/lib/productFormat";
+import { CreatorsSection, SuppliersTeaser } from "@/components/ProductUnlock";
+import {
+  Delta, Drawer, DrawerHeader, LockedValue, Price, Stat, StagePill, Thumb,
+} from "./ui";
+import { adSpendValue, gmvLocked, scoreText } from "@/lib/productRow";
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- product rows are untyped across the app */
+
+export default function ProductDrawer({ product, isFree, freeBlur, creatorsV2, onClose, onSuppliers, onList }: {
+  product: any; isFree: boolean; freeBlur: boolean; creatorsV2: boolean;
+  onClose: () => void; onSuppliers: (p: any) => void; onList: (p: any) => void;
+}) {
+  const img = safeImageSrc(product.image_storage_url || product.thumbnail_url);
+  const w = Number(product.window_days);
+  const short = Number.isFinite(w) && w > 0 && w < 7 ? Math.round(w) : null;
+  const locked = gmvLocked(product);
+  const ad = adSpendValue(product);
+
+  return (
+    <Drawer onClose={onClose}>
+      <DrawerHeader
+        onClose={onClose}
+        left={<Thumb src={product.image_storage_url || product.thumbnail_url} alt={product.product_name} size={56} />}
+        title={product.product_name}
+        sub={<div className="flex items-center gap-2"><span>{leafCategory(product.category)}</span><StagePill phase={product.trend_phase} /></div>}
+      />
+      <div className="p-5 space-y-5">
+        {img && (
+          <img src={img} alt={product.product_name}
+            className="w-full max-h-[320px] object-contain rounded-lg border border-border bg-muted/40"
+            onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />
+        )}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-px overflow-hidden rounded-lg border border-border bg-border [&>*]:bg-card">
+          <Stat label="Price" value={<Price p={product} />} />
+          {locked ? (
+            <>
+              <Stat label={short ? `Revenue, ${windowText(short)}` : "Revenue, 7 days"}
+                value={<LockedValue bucket={product.gmv_bucket} w={64} />} sub={<Delta v={product.gmv_growth_pct} />} />
+              <Stat label={short ? `Units, ${windowText(short)}` : "Units, 7 days"} value={<LockedValue w={48} />} />
+            </>
+          ) : short ? (
+            <>
+              <Stat label={`Revenue, ${windowText(short)}`} value={fmtUsd(revenueFor(product, short))} sub={<Delta v={product.gmv_growth_pct} />} />
+              <Stat label={`Units, ${windowText(short)}`} value={fmtNum(unitsFor(product, short))} />
+            </>
+          ) : (
+            <>
+              <Stat label={isEstimated7d(product) ? "Revenue, 7 days (est.)" : "Revenue, 7 days"} value={fmtUsd(product.gmv_7d)} sub={<Delta v={product.gmv_growth_pct} />} />
+              <Stat label={isEstimated7d(product) ? "Units, 7 days (est.)" : "Units, 7 days"} value={fmtNum(product.units_sold_7d)} />
+            </>
+          )}
+          <Stat label="Video views" value={fmtNum(product.video_views)} />
+          <Stat label="Creators" value={fmtNum(product.creator_count)} />
+          <Stat label="Score" value={scoreText(product)} />
+          <Stat label="Ad spend" value={locked ? <LockedValue w={48} /> : ad != null ? fmtUsd(ad) : "—"} />
+          <Stat label="Reviews" value={fmtNum(product.review_count)} />
+          <Stat label="First seen" value={product.first_seen_at ? new Date(product.first_seen_at).toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "—"} />
+        </div>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <button onClick={() => onSuppliers(product)} className="app-btn h-10 flex-1"><Factory className="h-4 w-4" strokeWidth={1.75} /> Find suppliers</button>
+          {safeUrl(product.tiktok_product_url) && (
+            <a href={safeUrl(product.tiktok_product_url)} target="_blank" rel="noopener noreferrer" className="app-btn-ghost h-10 flex-1">
+              TikTok Shop page <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          )}
+          <button onClick={() => onList(product)} className="app-btn-ghost h-10 flex-1">
+            <ShoppingBag className="h-4 w-4" strokeWidth={1.75} /> List product
+          </button>
+        </div>
+        {freeBlur && isFree && product.id && <SuppliersTeaser productId={String(product.id)} />}
+        {creatorsV2 && product.id && <CreatorsSection productId={String(product.id)} />}
+      </div>
+    </Drawer>
+  );
+}

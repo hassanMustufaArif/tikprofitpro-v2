@@ -68,10 +68,11 @@ const Landing = () => {
                 <motion.div variants={fade} className="mk-pill">
                   <Star className="h-3.5 w-3.5 fill-[#0B0B0C]" /> Product research for US TikTok Shop sellers
                 </motion.div>
-                <motion.h1 variants={fade} className="mk-h1 mt-7">
-                  <span className="sr-only">TikProfitPro: </span>
+                {/* Plain h1 (not animated) so the prerendered HTML never ships the heading at opacity 0. */}
+                <h1 className="mk-h1 mt-7">
+                  <span className="sr-only">TikProfitPro, the TikTok Shop product research tool: </span>
                   Find TikTok Shop products before they peak
-                </motion.h1>
+                </h1>
               </div>
               <div className="mt-10 lg:mt-0">
                 <motion.p variants={fade} className="mk-lead max-w-[460px]">
