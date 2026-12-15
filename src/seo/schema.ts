@@ -95,7 +95,7 @@ export const articleLd = (a: {
   description: a.description,
   mainEntityOfPage: canonicalUrl(a.path),
   url: canonicalUrl(a.path),
-  image: a.image || OG_IMAGE,
+  image: a.image ? (a.image.startsWith("/") && !a.image.startsWith("//") ? `${SITE}${a.image}` : a.image) : OG_IMAGE,
   ...(a.datePublished ? { datePublished: a.datePublished } : {}),
   ...(a.dateModified || a.datePublished ? { dateModified: a.dateModified || a.datePublished } : {}),
   ...(a.keywords ? { keywords: a.keywords } : {}),
