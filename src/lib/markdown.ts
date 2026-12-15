@@ -1,7 +1,8 @@
 // Small, safe Markdown renderer for blog posts (no dependency). All text is HTML-escaped first;
 // only the constructs below become markup, and links are limited to http(s) and site paths.
 // Supported: ## / ### / #### headings (with ids for the table of contents), paragraphs, ordered and
-// unordered lists, tables, block quotes, horizontal rules, **bold**, *italic*, `code`, [links](url).
+// unordered lists, tables, block quotes, horizontal rules, **bold**, *italic*, `code`, [links](url),
+// and images on their own line: ![alt text](https://... or /path) become a lazy-loaded <figure>.
 
 export type Heading = { id: string; text: string; level: 2 | 3 };
 export type RenderedMarkdown = { blocks: string[]; headings: Heading[] };
@@ -30,6 +31,17 @@ export function safeLink(url: string): { href: string; external: boolean } | nul
   if (u.startsWith("#")) return { href: u, external: false };
   return null;
 }
+
+/** Image source, or null when it is not allowed (https or a site path only). */
+export function safeImage(url?: string | null): string | null {
+  const u = (url || "").trim();
+  if (!u) return null;
+  if (u.startsWith("/") && !u.startsWith("//") && !/[\s"'<>]/.test(u)) return u;
+  if (/^https:\/\/[^\s"'<>]+$/i.test(u)) return u;
+  return null;
+}
+
+const IMG_LINE = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/;
 
 export function inline(src: string): string {
   // Escape first, then add markup; link URLs are taken from the escaped text and re-validated.
@@ -76,6 +88,16 @@ export function renderMarkdown(md: string): RenderedMarkdown {
       continue;
     }
     if (/^(-{3,}|\*{3,})\s*$/.test(line.trim())) { blocks.push("<hr />"); i++; continue; }
+    const im = IMG_LINE.exec(line.trim());
+    if (im) {
+      const src = safeImage(im[2].replace(/&amp;/g, "&"));
+      if (src) {
+        const alt = esc(im[1].trim());
+        blocks.push(`<figure><img src="${esc(src)}" alt="${alt}" loading="lazy" decoding="async" />${alt ? `<figcaption>${alt}</figcaption>` : ""}</figure>`);
+      }
+      i++;
+      continue;
+    }
     if (line.trim().startsWith("|") && i + 1 < lines.length && isTableSep(lines[i + 1])) {
       const head = cells(line);
       i += 2;
@@ -106,7 +128,7 @@ export function renderMarkdown(md: string): RenderedMarkdown {
       continue;
     }
     const para: string[] = [];
-    while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|\s*[-*+]\s|\s*\d+[.)]\s|>|\|)/.test(lines[i]) && !/^(-{3,}|\*{3,})\s*$/.test(lines[i].trim())) {
+    while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|\s*[-*+]\s|\s*\d+[.)]\s|>|\|)/.test(lines[i]) && !/^(-{3,}|\*{3,})\s*$/.test(lines[i].trim()) && !IMG_LINE.test(lines[i].trim())) {
       para.push(lines[i++].trim());
     }
     if (para.length) blocks.push(`<p>${inline(para.join(" "))}</p>`);

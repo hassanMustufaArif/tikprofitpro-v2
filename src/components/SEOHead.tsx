@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { OG_IMAGE, SITE_NAME, canonicalUrl } from "@/seo/site";
+import { OG_IMAGE, SITE, SITE_NAME, canonicalUrl } from "@/seo/site";
 import { serializeLd, type JsonLd } from "@/seo/schema";
 
 export type SEOHeadProps = {
@@ -27,7 +27,7 @@ export default function SEOHead({
   publishedTime, modifiedTime,
 }: SEOHeadProps) {
   const url = canonicalUrl(canonicalPath ?? path);
-  const img = image || OG_IMAGE;
+  const img = image ? (image.startsWith("/") && !image.startsWith("//") ? `${SITE}${image}` : image) : OG_IMAGE;
   return (
     <Helmet prioritizeSeoTags>
       <title>{title}</title>
