@@ -6,7 +6,7 @@ import SEOHead from "@/components/SEOHead";
 import { FaqBlock, ProductsCta, TOOL_LINKS } from "@/components/tools/parts";
 import NotFound from "@/pages/NotFound";
 import { usePrerenderData } from "@/lib/prerenderData";
-import { renderMarkdown } from "@/lib/markdown";
+import { renderMarkdown, safeImage } from "@/lib/markdown";
 import { categoryLabel, fetchPost, formatDate, normalizeFaqs, readingMinutes, type BlogPost as Post, type BlogPostSummary } from "@/lib/blog";
 import { articleLd, breadcrumbLd, faqLd } from "@/seo/schema";
 import { href } from "@/seo/site";
@@ -42,6 +42,7 @@ export default function BlogPost() {
 
   const path = `/blog/${post.slug}`;
   const { blocks, headings } = renderMarkdown(post.content_markdown);
+  const heroSrc = safeImage(post.feature_image);
   const faqs = normalizeFaqs(post.faq_json);
   const crumbs = [{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: post.title, path }];
   const description = post.meta_description || post.title;
@@ -55,7 +56,7 @@ export default function BlogPost() {
         publishedTime={post.published_at} modifiedTime={post.updated_at}
         jsonLd={[
           articleLd({ headline: post.title, description, path, datePublished: post.published_at, dateModified: post.updated_at,
-            image: post.feature_image, keywords: post.target_keyword, section: categoryLabel(post.category_tag) }),
+            image: post.feature_image, keywords: post.target_keyword, section: categoryLabel(post.category_tag), author: "Muhammad Arif" }),
           ...(faqs.length ? [faqLd(faqs)] : []),
           breadcrumbLd(crumbs),
         ]} />
@@ -69,8 +70,13 @@ export default function BlogPost() {
           </p>
         </header>
 
+        {heroSrc && (
+          <img src={heroSrc} alt={post.title} width={1600} height={840} fetchPriority="high" decoding="async"
+            className="mt-6 w-full rounded-2xl border border-[#E9E9EC] object-cover aspect-[40/21]" />
+        )}
+
         <div className="mt-6 rounded-2xl border border-[#E9E9EC] p-5 text-[14px] leading-relaxed text-[#2A2C30]" aria-label="About this guide">
-          <p><strong>Written by TikProfitPro Data Research Team</strong> — Based on Live TikTok Shop &amp; Supplier Margin Analytics.</p>
+          <p><strong>Written by Muhammad Arif</strong>, founder of TikProfitPro — based on live TikTok Shop &amp; supplier margin analytics.</p>
           <p className="mt-1 text-[#55595F]">Fee figures follow TikTok Shop's US Seller University tables; product figures come from the TikProfitPro product database. Check your own settlement statement before acting on any number.</p>
         </div>
 

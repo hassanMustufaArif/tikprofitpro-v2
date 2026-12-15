@@ -87,6 +87,7 @@ export const articleLd = (a: {
   image?: string | null;
   keywords?: string | null;
   section?: string | null;
+  author?: string | null;
 }): JsonLd => ({
   "@context": "https://schema.org",
   "@type": "Article",
@@ -99,7 +100,7 @@ export const articleLd = (a: {
   ...(a.dateModified || a.datePublished ? { dateModified: a.dateModified || a.datePublished } : {}),
   ...(a.keywords ? { keywords: a.keywords } : {}),
   ...(a.section ? { articleSection: a.section } : {}),
-  author: { "@type": "Organization", name: "TikProfitPro Data Research Team", url: `${SITE}/` },
+  author: a.author ? { "@type": "Person", name: a.author, url: `${SITE}/` } : { "@type": "Organization", name: "TikProfitPro Data Research Team", url: `${SITE}/` },
   publisher: { "@id": ORG_ID, "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: `${SITE}/tikprofitpro_logo.svg` } },
 });
 

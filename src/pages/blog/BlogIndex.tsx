@@ -6,6 +6,7 @@ import { Bluf, ProductsCta, TOOL_LINKS } from "@/components/tools/parts";
 import { usePrerenderData } from "@/lib/prerenderData";
 import { categoryLabel, fetchPosts, formatDate, readingMinutes, type BlogPostSummary } from "@/lib/blog";
 import { href } from "@/seo/site";
+import { safeImage } from "@/lib/markdown";
 
 const PILLARS = [
   { path: "/reports/tiktok-shop-profit-benchmarks", title: "TikTok Shop Profit Margin & Creator Commission Benchmarks", blurb: "Category prices, commissions and channel mix, with method and sources." },
@@ -70,10 +71,18 @@ export default function BlogIndex() {
         {shown.length > 0 ? (
           <ul className="mt-6 divide-y divide-[#ECECEE] border-y border-[#ECECEE]">
             {shown.map((p) => (
-              <li key={p.slug} className="py-5">
-                <div className="text-[12px] uppercase tracking-wide mk-muted">{categoryLabel(p.category_tag)} · {formatDate(p.published_at)} · {readingMinutes(p.word_count)} min read</div>
-                <h3 className="mt-1 text-[19px] font-semibold leading-snug"><Link to={href(`/blog/${p.slug}`)} className="hover:underline">{p.title}</Link></h3>
-                {p.meta_description && <p className="mt-1 text-[15px] text-[#55595F]">{p.meta_description}</p>}
+              <li key={p.slug} className="py-5 flex flex-col-reverse gap-4 sm:flex-row sm:items-start">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[12px] uppercase tracking-wide mk-muted">{categoryLabel(p.category_tag)} · {formatDate(p.published_at)} · {readingMinutes(p.word_count)} min read</div>
+                  <h3 className="mt-1 text-[19px] font-semibold leading-snug"><Link to={href(`/blog/${p.slug}`)} className="hover:underline">{p.title}</Link></h3>
+                  {p.meta_description && <p className="mt-1 text-[15px] text-[#55595F]">{p.meta_description}</p>}
+                </div>
+                {safeImage(p.feature_image) && (
+                  <Link to={href(`/blog/${p.slug}`)} tabIndex={-1} aria-hidden="true" className="shrink-0 sm:w-[220px]">
+                    <img src={safeImage(p.feature_image)!} alt="" loading="lazy" decoding="async" width={440} height={231}
+                      className="w-full rounded-xl border border-[#E9E9EC] object-cover aspect-[40/21]" />
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

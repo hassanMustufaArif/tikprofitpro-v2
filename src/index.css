@@ -119,6 +119,9 @@
   .blog-body a { @apply underline underline-offset-2 text-[#0B0B0C]; }
   .blog-body blockquote { @apply my-6 border-l-4 border-[#E1E1E5] pl-4 text-[#55595F]; }
   .blog-body code { @apply rounded bg-[#F1F1F3] px-1 text-[15px]; }
+  .blog-body figure { @apply my-8; }
+  .blog-body figure img { @apply w-full h-auto rounded-2xl border border-[#E9E9EC]; }
+  .blog-body figcaption { @apply mt-2 text-center text-[14px] text-[#55595F]; }
   .blog-body .table-wrap { @apply my-6 overflow-x-auto rounded-2xl border border-[#E9E9EC]; }
   .blog-body table { @apply w-full text-left text-[15px]; }
   .blog-body th { @apply border-b border-[#ECECEE] px-4 py-3 font-medium text-[#55595F]; }
