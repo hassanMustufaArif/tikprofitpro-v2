@@ -1,11 +1,13 @@
-// Journey tracking (POST /track). The server derives who the user is from the bearer token, so the
-// client never sends user_email. Payment and checkout events are recorded server-side only (webhooks):
-// the API rejects them from clients, so they are dropped here before any request goes out.
+// src/lib/track.ts  (replaces the existing file)
+// New: every event carries the visitor's first-touch source (props.src / props.med), so the
+// dashboard can show signups and payments per source (google.com, reddit.com, direct, utm_source...).
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { api } from "@/lib/api";
 
 const KEY = "tpp_anon_id";
+const FIRST_TOUCH_KEY = "tpp_first_touch";
+let currentEmail: string | null = null;
 
 function anonId(): string {
   let id = localStorage.getItem(KEY);
@@ -16,14 +18,52 @@ function anonId(): string {
   return id;
 }
 
-/** Event names only the server may record. */
-export const isServerOnlyEvent = (event: string) => event === "payment_success" || event.startsWith("checkout_");
+const SEARCH_ENGINES = /(^|\.)(google|bing|duckduckgo|yahoo|ecosia|brave)\./;
+
+// Social apps often open links in an in-app browser that hides the referrer. They still append a
+// click id to the link, which tells us where the visit came from.
+const CLICK_IDS: [string, string, string][] = [
+  ["fbclid", "facebook", "social"],   // Meta uses fbclid for both Facebook and Instagram
+  ["igshid", "instagram", "social"],
+  ["ttclid", "tiktok", "social"],
+  ["li_fat_id", "linkedin", "social"],
+  ["twclid", "x", "social"],
+  ["gclid", "google", "cpc"],
+  ["msclkid", "bing", "cpc"],
+];
+
+function firstTouch(): { src: string; med: string } {
+  try {
+    const saved = localStorage.getItem(FIRST_TOUCH_KEY);
+    if (saved) return JSON.parse(saved);
+    const q = new URLSearchParams(window.location.search);
+    let host = "";
+    try {
+      // Android apps send the app id as the referrer, e.g. android-app://com.instagram.android
+      host = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : "";
+    } catch { /* bad referrer */ }
+    if (host === window.location.hostname.replace(/^www\./, "")) host = "";
+    const click = CLICK_IDS.find(([param]) => q.has(param));
+    const src = (q.get("utm_source") || host || (click ? click[1] : "") || "direct").toLowerCase().slice(0, 60);
+    const med = (q.get("utm_medium")
+      || (host ? (SEARCH_ENGINES.test(host) ? "organic" : "referral") : click ? click[2] : "none")).toLowerCase().slice(0, 30);
+    const ft = { src, med };
+    localStorage.setItem(FIRST_TOUCH_KEY, JSON.stringify(ft));
+    return ft;
+  } catch {
+    return { src: "direct", med: "none" };
+  }
+}
+
+export function setTrackUser(email: string | null) {
+  currentEmail = email ? email.toLowerCase() : null;
+}
 
 export function track(event: string, props: Record<string, unknown> = {}) {
-  if (isServerOnlyEvent(event)) return;
-  try {
-    api.track({ anon_id: anonId(), event, path: window.location.pathname, props }).catch(() => {});
-  } catch { /* tracking never breaks the page */ }
+  const ft = firstTouch();
+  (api as any)
+    .track({ anon_id: anonId(), event, user_email: currentEmail, path: window.location.pathname, props: { ...props, src: ft.src, med: ft.med } })
+    .catch(() => {});
 }
 
 export function usePageTracking() {
