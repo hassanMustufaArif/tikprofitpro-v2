@@ -41,6 +41,7 @@ const EmbedProfitCalculator = lazy(() => import("./pages/embed/EmbedProfitCalcul
 const BlogIndex = lazy(() => import("./pages/blog/BlogIndex"));
 const BlogPost = lazy(() => import("./pages/blog/BlogPost"));
 const BenchmarkReport = lazy(() => import("./pages/reports/BenchmarkReport"));
+const Trending = lazy(() => import("./pages/Trending"));
 
 // Lists are cached for a minute and not re-fetched on every tab focus (/creators is slow when cold).
 const newQueryClient = () =>
@@ -101,6 +102,7 @@ const App = () => {
               <Route path="/blog" element={<BlogIndex />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
               <Route path="/reports/tiktok-shop-profit-benchmarks" element={<BenchmarkReport />} />
+              <Route path="/trending" element={<Trending />} />
 
               {/* Dashboard pages - protected + WITH sidebar */}
               <Route path="/dashboard" element={<ProtectedRoute><AppPage><Index /></AppPage></ProtectedRoute>} />

@@ -14,6 +14,7 @@ const COLS: { title: string; links: { label: string; to: string; external?: bool
     { label: "Engagement rate calculator", to: "/tools/tiktok-engagement-rate-calculator/" },
   ]},
   { title: "Learn", links: [
+    { label: "Trending products this week", to: "/trending/" },
     { label: "TikTok Shop profit benchmarks 2026", to: "/reports/tiktok-shop-profit-benchmarks/" },
     { label: "Blog", to: "/blog/" },
     { label: "Tutorials", to: "/tutorials/" },

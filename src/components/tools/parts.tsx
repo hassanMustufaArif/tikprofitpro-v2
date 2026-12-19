@@ -150,6 +150,12 @@ export function HubLinks({ current }: { current: string }) {
           <Link to={href("/reports/tiktok-shop-profit-benchmarks")} className="font-medium text-[#0B0B0C] underline-offset-2 hover:underline">TikTok Shop profit benchmark report</Link>
           <span className="block text-[13px] mk-muted">Prices, commissions and channel mix by category, with method and sources.</span>
         </li>
+        {current !== "/trending" && (
+          <li>
+            <Link to={href("/trending")} className="font-medium text-[#0B0B0C] underline-offset-2 hover:underline">Trending TikTok Shop products this week</Link>
+            <span className="block text-[13px] mk-muted">This week's US best sellers by 7-day sales, with an example margin check.</span>
+          </li>
+        )}
         <li>
           <Link to={href("/blog")} className="font-medium text-[#0B0B0C] underline-offset-2 hover:underline">TikTok Shop seller guides</Link>
           <span className="block text-[13px] mk-muted">Guides from the TikProfitPro Data Research Team.</span>
