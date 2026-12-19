@@ -1,6 +1,6 @@
 {
  "week_ending": "2026-12-19",
- "products_checked": 133,
+ "products_checked": 374,
  "top": [
   {
    "id": "1729718141631565851",
@@ -45,6 +45,20 @@
    "url": "https://shop.tiktok.com/us/pdp/keratin-kojic-acid-hair-growth-spray-200ml-dr-melaxin/1731572915654201371"
   },
   {
+   "id": "1729536249452401531",
+   "name": "Men's mesh steel-toe work sneakers",
+   "brand": null,
+   "category": "Shoes",
+   "subcategory": "Work & Safety Footwear",
+   "price": 41.46,
+   "sold7d": 15881,
+   "sold30d": 28619,
+   "pace": null,
+   "rating": 4.3,
+   "reviews": 5106,
+   "url": "https://shop.tiktok.com/us/pdp/mens-breathable-safety-shoes-by-brand-lightweight-color-block-design/1729536249452401531"
+  },
+  {
    "id": "1730265456935932567",
    "name": "SEESE Turbo Jet cordless leaf blower",
    "brand": "SEESE",
@@ -71,6 +85,20 @@
    "rating": 4.2,
    "reviews": 43999,
    "url": "https://shop.tiktok.com/us/pdp/cordless-pressure-washer-by-shintyool-portable-bottle-charger-base-perfect-for-car-home-cleaning-gar/1731236289885213002"
+  },
+  {
+   "id": "1731828973655658910",
+   "name": "Women's high-waist baggy raw-hem jeans",
+   "brand": null,
+   "category": "Womenswear & Underwear",
+   "subcategory": "Jeans",
+   "price": 38.75,
+   "sold7d": 10076,
+   "sold30d": 19916,
+   "pace": 3.36,
+   "rating": 4.2,
+   "reviews": 1313,
+   "url": "https://shop.tiktok.com/us/pdp/womens-high-waist-baggy-jeans-comfortable-fashion-durable-denim-stylish-relaxed-fit/1731828973655658910"
   },
   {
    "id": "1730227578434589155",
@@ -143,6 +171,20 @@
    "url": "https://shop.tiktok.com/us/pdp/leopard-print-folding-fan-portable-beach-accessory-cute-decor/1731054590462693654"
   },
   {
+   "id": "1730400722124967951",
+   "name": "Women's strapless jumpsuit",
+   "brand": "LovelyWholesale",
+   "category": "Womenswear & Underwear",
+   "subcategory": "Jumpsuits & Rompers",
+   "price": 13.91,
+   "sold7d": 5068,
+   "sold30d": 8689,
+   "pace": null,
+   "rating": 4.4,
+   "reviews": 1758,
+   "url": "https://shop.tiktok.com/us/pdp/leopard-print-tube-romper-by-lovelywholesale-casual-summer-fashion/1730400722124967951"
+  },
+  {
    "id": "1729553368065741562",
    "name": "HydroJug Traveler insulated tumbler",
    "brand": "HydroJug",
@@ -157,63 +199,35 @@
    "url": "https://shop.tiktok.com/us/pdp/hydrojug-traveler-leak-proof-insulated-tumbler-with-flip-straw/1729553368065741562"
   },
   {
-   "id": "1731194857673101831",
-   "name": "Goli Zero Sugar Best Seller Trio",
-   "brand": "Goli",
-   "category": "Health",
-   "subcategory": "Vitamins Supplements",
-   "price": 49.37,
-   "sold7d": 3077,
-   "sold30d": 14816,
-   "pace": 0.86,
-   "rating": 4.5,
-   "reviews": 50154,
-   "url": "https://shop.tiktok.com/us/pdp/zero-sugar-best-seller-trio-goli-ashwagandha-gummies-vegan-non-gmo/1731194857673101831"
-  },
-  {
-   "id": "1731610554383569260",
-   "name": "SHAPERX zip-up tummy control bodysuit",
-   "brand": "SHAPERX",
-   "category": "Womenswear & Underwear",
-   "subcategory": "Shapewear Bodysuit",
-   "price": 38.99,
-   "sold7d": 2930,
-   "sold30d": 15498,
-   "pace": 0.77,
-   "rating": 4.6,
-   "reviews": 62194,
-   "url": "https://shop.tiktok.com/us/pdp/womens-zippered-shapewear-bodysuit-tummy-control-comfort/1731610554383569260"
-  },
-  {
-   "id": "1731494787917189767",
-   "name": "LeeFar Cutting Drink Mix",
-   "brand": "Leefar",
-   "category": "Health",
-   "subcategory": "Powdered Supplement Drink Mix",
-   "price": 21.47,
-   "sold7d": 2731,
-   "sold30d": 16195,
-   "pace": 0.67,
-   "rating": 4.4,
-   "reviews": 26492,
-   "url": "https://shop.tiktok.com/us/pdp/leefar-glp-1-drink-mix-craving-control-gut-health/1731494787917189767"
-  },
-  {
-   "id": "1729438233542234865",
-   "name": "CozyQuil bamboo sheet set",
-   "brand": "Cozyquil",
-   "category": "Textiles & Soft Furnishings",
-   "subcategory": "Sheet & Pillowcase Sets",
-   "price": 32.37,
-   "sold7d": 2228,
-   "sold30d": 9359,
-   "pace": 1.03,
-   "rating": 4.4,
-   "reviews": 47841,
-   "url": "https://shop.tiktok.com/us/pdp/bamboo-sheets-set-by-shilucheng-4-6-pc-cooling-deep-pocket-silky-soft/1729438233542234865"
+   "id": "1732069159753650451",
+   "name": "Face massage dry brush (2 pcs)",
+   "brand": null,
+   "category": "Beauty & Personal Care",
+   "subcategory": "Skincare Tools",
+   "price": 9.59,
+   "sold7d": 3580,
+   "sold30d": 15342,
+   "pace": null,
+   "rating": 4.3,
+   "reviews": 10879,
+   "url": "https://shop.tiktok.com/us/pdp/ergonomic-lymphatic-contour-brush-for-jawline-chin-dry-brushing/1732069159753650451"
   }
  ],
  "risers": [
+  {
+   "id": "1729499617846726985",
+   "name": "12V-36V car circuit tester with LED",
+   "brand": null,
+   "category": "Automotive & Motorcycle",
+   "subcategory": "Car Inspection Tools",
+   "price": 22.45,
+   "sold7d": 1293,
+   "sold30d": 2907,
+   "pace": 2.63,
+   "rating": 4.5,
+   "reviews": 417,
+   "url": "https://shop.tiktok.com/us/pdp/circuit-tester-3-5-36v-dc-by-essential-car-tools-with-led-display-bright-light/1729499617846726985"
+  },
   {
    "id": "1731562565773857014",
    "name": "Ribbed knit bodycon mini dress and cardigan set",
@@ -273,6 +287,20 @@
    "url": "https://shop.tiktok.com/us/pdp/magnesium-complex-by-toplux-8-essential-magnesium-forms-in-one-capsule/1729448464509734958"
   },
   {
+   "id": "1729536249452401531",
+   "name": "Men's mesh steel-toe work sneakers",
+   "brand": null,
+   "category": "Shoes",
+   "subcategory": "Work & Safety Footwear",
+   "price": 41.46,
+   "sold7d": 15881,
+   "sold30d": 28619,
+   "pace": null,
+   "rating": 4.3,
+   "reviews": 5106,
+   "url": "https://shop.tiktok.com/us/pdp/mens-breathable-safety-shoes-by-brand-lightweight-color-block-design/1729536249452401531"
+  },
+  {
    "id": "1730265456935932567",
    "name": "SEESE Turbo Jet cordless leaf blower",
    "brand": "SEESE",
@@ -301,18 +329,18 @@
    "url": "https://shop.tiktok.com/us/pdp/cordless-pressure-washer-by-shintyool-portable-bottle-charger-base-perfect-for-car-home-cleaning-gar/1731236289885213002"
   },
   {
-   "id": "1731562565773857014",
-   "name": "Ribbed knit bodycon mini dress and cardigan set",
+   "id": "1731828973655658910",
+   "name": "Women's high-waist baggy raw-hem jeans",
    "brand": null,
    "category": "Womenswear & Underwear",
-   "subcategory": "Skirt & Top Sets",
-   "price": 29.81,
-   "sold7d": 5883,
-   "sold30d": 13888,
-   "pace": 2.41,
-   "rating": 4.5,
-   "reviews": 4757,
-   "url": "https://shop.tiktok.com/us/pdp/womens-striped-dress-set-casual-style-comfortable-cami-slim-fit-cardigan-perfect-for-daily-wear/1731562565773857014"
+   "subcategory": "Jeans",
+   "price": 38.75,
+   "sold7d": 10076,
+   "sold30d": 19916,
+   "pace": 3.36,
+   "rating": 4.2,
+   "reviews": 1313,
+   "url": "https://shop.tiktok.com/us/pdp/womens-high-waist-baggy-jeans-comfortable-fashion-durable-denim-stylish-relaxed-fit/1731828973655658910"
   },
   {
    "id": "1731054590462693654",
@@ -343,6 +371,20 @@
    "url": "https://shop.tiktok.com/us/pdp/hydrojug-traveler-leak-proof-insulated-tumbler-with-flip-straw/1729553368065741562"
   },
   {
+   "id": "1729397879377990041",
+   "name": "TRAILBLAZER slim-fit crewneck tees (3 pack)",
+   "brand": null,
+   "category": "Menswear & Underwear",
+   "subcategory": "Men's Short-sleeve T-shirts",
+   "price": 35.09,
+   "sold7d": 3336,
+   "sold30d": 15298,
+   "pace": 0.92,
+   "rating": 4.6,
+   "reviews": 11597,
+   "url": "https://shop.tiktok.com/us/pdp/slim-fit-tees-3-pack-by-charm-empires-soft-black-and-white-crewneck/1729397879377990041"
+  },
+  {
    "id": "1729438233542234865",
    "name": "CozyQuil bamboo sheet set",
    "brand": "Cozyquil",
@@ -357,60 +399,32 @@
    "url": "https://shop.tiktok.com/us/pdp/bamboo-sheets-set-by-shilucheng-4-6-pc-cooling-deep-pocket-silky-soft/1729438233542234865"
   },
   {
-   "id": "1732211811415856062",
-   "name": "Crocs Women's Saturday Two-Strap Sandals",
-   "brand": "Crocs",
-   "category": "Shoes",
-   "subcategory": "Women's Casual Sandals",
-   "price": 49.99,
-   "sold7d": 1800,
-   "sold30d": 6493,
-   "pace": 1.26,
-   "rating": 4.8,
-   "reviews": 9681,
-   "url": "https://shop.tiktok.com/us/pdp/crocs-womens-saturday-two-strap-sandals-adjustable-straps/1732211811415856062"
-  },
-  {
-   "id": "1729673700438414096",
-   "name": "Flower and rhinestone bracelet",
+   "id": "1732327920826487337",
+   "name": "Lined notebook",
    "brand": null,
-   "category": "Fashion Accessories",
-   "subcategory": "Bracelets & Bangles",
-   "price": 14.35,
-   "sold7d": 1283,
-   "sold30d": 3445,
-   "pace": null,
-   "rating": 4.5,
-   "reviews": 1027,
-   "url": "https://shop.tiktok.com/us/pdp/bracelet-womens-rhinestone-flower-heart-design-for-parties-gifts/1729673700438414096"
-  },
-  {
-   "id": "1731456949318815884",
-   "name": "2 Pcs Camera Lens Glass Cover",
-   "brand": null,
-   "category": "Phones & Electronics",
-   "subcategory": "Lens Attachments",
-   "price": 13.02,
-   "sold7d": 976,
-   "sold30d": 4181,
-   "pace": null,
-   "rating": 4.5,
-   "reviews": 207,
-   "url": "https://shop.tiktok.com/us/pdp/iphone-camera-lens-protector-scratch-resistant-durable/1731456949318815884"
-  },
-  {
-   "id": "1732177809639903455",
-   "name": "Marcus the Worm plush toy (11 in)",
-   "brand": null,
-   "category": "Toys & Hobbies",
-   "subcategory": "Stuffed Toys",
-   "price": 7.1,
-   "sold7d": 940,
-   "sold30d": 2078,
+   "category": "Computers & Office Equipment",
+   "subcategory": "Notebooks",
+   "price": 14.01,
+   "sold7d": 1733,
+   "sold30d": 2745,
    "pace": null,
    "rating": 4.9,
-   "reviews": 160,
-   "url": "https://shop.tiktok.com/us/pdp/marcus-the-worm-plush-toy-stress-relieving-unisex-gift/1732177809639903455"
+   "reviews": 350,
+   "url": "https://shop.tiktok.com/us/pdp/lined-notebook-inner-page-320-pages-a5-size-100gsm-paper/1732327920826487337"
+  },
+  {
+   "id": "1731386462287467437",
+   "name": "HEIMILI electric kids motorcycle",
+   "brand": "HEIMILI",
+   "category": "Toys & Hobbies",
+   "subcategory": "Electric Ride-ons",
+   "price": 207.99,
+   "sold7d": 1720,
+   "sold30d": 2619,
+   "pace": null,
+   "rating": 4.6,
+   "reviews": 909,
+   "url": "https://shop.tiktok.com/us/pdp/kidsmoon-3-wheel-electric-motorcycle-for-kids-aged-3-6/1731386462287467437"
   }
  ]
 }

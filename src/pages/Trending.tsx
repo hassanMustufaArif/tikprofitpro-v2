@@ -139,7 +139,7 @@ export default function Trending() {
       </Section>
 
       <Section id="method" title="Method and limits"
-        bluf={`${DATA.products_checked} products from TikTok Shop's US best-seller ranking and the top sellers of 12 main categories, checked on ${WEEK}.`}>
+        bluf={`${DATA.products_checked} products from TikTok Shop's US best-seller ranking and the top sellers of 24 main categories, checked on ${WEEK}.`}>
         <ul className="list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-[#2A2C30]">
           <li>Units sold are estimates from the public sold counter on each TikTok Shop US product page, tracked daily by a third-party tracker. They are not TikTok's official figures.</li>
           <li>Duplicate listings of the same product are counted once, using the listing with the most sales.</li>
