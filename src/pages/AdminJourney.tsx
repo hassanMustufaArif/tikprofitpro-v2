@@ -243,12 +243,12 @@ export default function AdminJourney() {
 
           <Panel title="Conversion by channel" hint="Where each visitor first came from. Visitors seen before source tracking went live show as Unknown.">
             <Table head={["Channel", "Visitors", "Signups", "Signup rate", "Paid"]} empty="No data yet."
-              rows={data.by_channel.map((c) => [c.channel, c.visited, c.signed_up, pct(c.signed_up, c.visited), c.paid])} />
+              rows={(data.by_channel ?? []).map((c) => [c.channel, c.visited, c.signed_up, pct(c.signed_up, c.visited), c.paid])} />
           </Panel>
 
           <Panel title="Conversion by source" hint="One row per platform. LinkedIn, Facebook, Instagram and TikTok visits are grouped even when the app hides the referrer, if the link carries a tracking tag.">
             <Table head={["Source", "Channel", "Visitors", "Signups", "Signup rate", "Paid"]} empty="No data yet."
-              rows={data.by_source.map((s) => [label(s.source), s.channel, s.visited, s.signed_up, pct(s.signed_up, s.visited), s.paid])} />
+              rows={(data.by_source ?? []).map((s) => [label(s.source), s.channel, s.visited, s.signed_up, pct(s.signed_up, s.visited), s.paid])} />
           </Panel>
 
           <Panel title={`Stalled users (${stalled.length})`} hint="Signed up, not paid, silent for more than 3 days. Email these first.">
@@ -355,7 +355,7 @@ export default function AdminJourney() {
               <div className="grid gap-6 md:grid-cols-2">
                 <Panel title="Traffic by platform" hint="GA4 sources folded into one row per platform.">
                   <Table head={["Source", "Channel", "Sessions", "Engaged"]} empty="No data yet."
-                    rows={ga.sources.map((s) => [label(s.source), s.channel, n(s.sessions), `${s.engagement_rate}%`])} />
+                    rows={(ga.sources ?? []).map((s) => [label(s.source), s.channel, n(s.sessions), `${s.engagement_rate}%`])} />
                 </Panel>
                 <Panel title="Where visitors come from">
                   <Table head={["Channel", "Sessions", "Engaged"]} empty="No data yet."
