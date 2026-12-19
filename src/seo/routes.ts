@@ -122,6 +122,14 @@ export const STATIC_ROUTES: Record<string, RouteSeo> = {
     changefreq: "daily",
     jsonLd: () => [crumbs("Blog", "/blog")],
   },
+  "/trending": {
+    title: "Trending TikTok Shop Products This Week: US Best Sellers",
+    description:
+      "The best-selling TikTok Shop US products this week, ranked by units sold in the last 7 days, with price, sales pace and the most you can pay for a margin.",
+    priority: 0.9,
+    changefreq: "weekly",
+    selfHead: true,
+  },
   "/reports/tiktok-shop-profit-benchmarks": {
     title: "TikTok Shop Profit & Commission Benchmarks 2026 Report",
     description:
